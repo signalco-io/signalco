@@ -70,7 +70,7 @@ jobs:
             infrastructure:
               - cloud/**
               - infra/**
-              - .github/workflows/ci.yml
+              - .github/workflows/infra-deploy.yml
               - .github/workflows/infra-deploy_reusable.yml
             cloud:
               - cloud/**
@@ -447,6 +447,7 @@ jobs:
     name: "[CI] OK"
     needs:
       [
+        changes,
         codeql-analysis,
         cloud_usage_processor_tests,
         station_ci,
@@ -456,6 +457,13 @@ jobs:
         cloud_infra_preview,
         doprocess_infra_preview,
         workingparty_infra_preview,
+        analyze_blog,
+        analyze_app,
+        analyze_brandgrab,
+        analyze_web,
+        analyze_slco,
+        analyze_doprocess,
+        analyze_workingparty,
         deploy_blog,
         deploy_app,
         deploy_brandgrab,
