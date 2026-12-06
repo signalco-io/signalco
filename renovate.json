@@ -1,7 +1,8 @@
 {
     "$schema": "https://docs.renovatebot.com/renovate-schema.json",
     "extends": [
-        "config:recommended"
+        "config:recommended",
+        "schedule:weekly"
     ],
     "packageRules": [
         {
@@ -9,83 +10,27 @@
                 "minor",
                 "patch",
                 "pin",
+                "pinDigest",
                 "digest"
             ],
-            "matchManagers": [
-                "nuget"
-            ]
+            "groupName": "{{manager}} dependencies",
+            "automerge": true
         },
         {
-            "automerge": true,
+            "matchManagers": [
+                "npm"
+            ],
+            "matchFileNames": [
+                "infra/**"
+            ],
             "matchUpdateTypes": [
                 "minor",
                 "patch",
                 "pin",
+                "pinDigest",
                 "digest"
             ],
-            "matchPackageNames": [
-                "@axe-core/playwright",
-                "@babel/core",
-                "@enterwell/react-hooks",
-                "@enterwell/react-form-builder",
-                "@enterwell/react-form-validation",
-                "@playwright/test",
-                "@rollup/plugin-commonjs",
-                "@rollup/plugin-json",
-                "@rollup/plugin-node-resolve",
-                "@vercel/analytics",
-                "@vitejs/plugin-react-swc",
-                "@vvo/tzdb",
-                "@types/node",
-                "@types/react-node",
-                "@types/react-dom",
-                "@types/klaw",
-                "@types/d3",
-                "@types/color",
-                "@types/react-timeago",
-                "@types/react-grid-layout",
-                "classix",
-                "concurrently",
-                "d3",
-                "esbuild",
-                "eslint",
-                "eslint-config-next",
-                "eslint-config-turbo",
-                "eslint-plugin-import",
-                "eslint-plugin-react",
-                "eslint-plugin-n",
-                "eslint-import-resolver-typescript",
-                "lucide-react",
-                "pnpm",
-                "postcss",
-                "postcss-preset-env",
-                "postcss-loader",
-                "rollup",
-                "rimraf",
-                "sass",
-                "sharp",
-                "terser",
-                "turbo",
-                "typesript",
-                "vite",
-                "webpack",
-                "xunit",
-                "mcr.microsoft.com/playwright",
-                "@pulumi/azure-native",
-                "@pulumi/pulumi",
-                "@pulumi/cloudflare",
-                "@types/node",
-                "Castle.Core",
-                "eslint",
-                "Moq",
-                "typescript",
-                "@typescript-eslint/eslint-plugin",
-                "@typescript-eslint/parser"
-            ],
-            "matchManagers": [
-                "npm",
-                "github-actions"
-            ]
+            "groupName": "infrastructure npm dependencies"
         },
         {
             "rangeStrategy": "pin",
@@ -108,7 +53,9 @@
             ]
         }
     ],
-    "dependencyDashboard": true,
+    "dependencyDashboard": {
+        "enabled": true
+    },
     "assigneesFromCodeOwners": true,
     "reviewersFromCodeOwners": true,
     "baseBranchPatterns": [
@@ -116,5 +63,6 @@
     ],
     "prHourlyLimit": 6,
     "platformAutomerge": true,
-    "platformCommit": "enabled"
+    "platformCommit": "enabled",
+    "timezone": "Europe/Zagreb"
 }

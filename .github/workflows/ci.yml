@@ -12,13 +12,8 @@ on:
       - "station/**"
       - "companions/maui/**"
       - ".github/labeler.yml"
-      - ".github/workflows/global-pr-labeler.yml"
-      - ".github/workflows/companions-maui-build-android.yml"
-      - ".github/workflows/ci.yml"
-      - ".github/workflows/global-smart-pr.yml"
-      - ".github/workflows/web-nextjs_ci_reusable.yml"
-      - ".github/workflows/infra-deploy_reusable.yml"
-      - ".github/workflows/web-vercel-deploy_reusable.yml"
+      - ".github/workflows/**"
+      - "renovate.json"
   push:
     branches:
       - main
