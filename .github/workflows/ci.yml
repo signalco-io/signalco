@@ -214,7 +214,7 @@ jobs:
     if: success() && needs.changes.outputs.mutex == 'true'
     services:
       azurite:
-        image: mcr.microsoft.com/azure-storage/azurite:3.37.0
+        image: mcr.microsoft.com/azure-storage/azurite:3.38.0
         env:
           AZURITE_ACCOUNTS: mutexlocal:bG9jYWwtdGVzdC1rZXk=
         ports:
