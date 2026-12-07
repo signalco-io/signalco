@@ -12,13 +12,8 @@ on:
       - "station/**"
       - "companions/maui/**"
       - ".github/labeler.yml"
-      - ".github/workflows/global-pr-labeler.yml"
-      - ".github/workflows/companions-maui-build-android.yml"
-      - ".github/workflows/ci.yml"
-      - ".github/workflows/global-smart-pr.yml"
-      - ".github/workflows/web-nextjs_ci_reusable.yml"
-      - ".github/workflows/infra-deploy_reusable.yml"
-      - ".github/workflows/web-vercel-deploy_reusable.yml"
+      - ".github/workflows/**"
+      - "renovate.json"
   push:
     branches:
       - main
@@ -75,7 +70,7 @@ jobs:
             infrastructure:
               - cloud/**
               - infra/**
-              - .github/workflows/ci.yml
+              - .github/workflows/infra-deploy.yml
               - .github/workflows/infra-deploy_reusable.yml
             cloud:
               - cloud/**
@@ -219,7 +214,7 @@ jobs:
     if: success() && needs.changes.outputs.mutex == 'true'
     services:
       azurite:
-        image: mcr.microsoft.com/azure-storage/azurite:3.37.0
+        image: mcr.microsoft.com/azure-storage/azurite:3.38.0
         env:
           AZURITE_ACCOUNTS: mutexlocal:bG9jYWwtdGVzdC1rZXk=
         ports:
@@ -452,6 +447,7 @@ jobs:
     name: "[CI] OK"
     needs:
       [
+        changes,
         codeql-analysis,
         cloud_usage_processor_tests,
         station_ci,
@@ -461,6 +457,13 @@ jobs:
         cloud_infra_preview,
         doprocess_infra_preview,
         workingparty_infra_preview,
+        analyze_blog,
+        analyze_app,
+        analyze_brandgrab,
+        analyze_web,
+        analyze_slco,
+        analyze_doprocess,
+        analyze_workingparty,
         deploy_blog,
         deploy_app,
         deploy_brandgrab,
