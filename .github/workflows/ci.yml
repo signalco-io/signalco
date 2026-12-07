@@ -45,7 +45,7 @@ jobs:
         language: ["javascript", "csharp"]
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v5
+        uses: actions/checkout@v7
       - name: Initialize CodeQL
         uses: github/codeql-action/init@v4
         with:
@@ -62,7 +62,7 @@ jobs:
       pull-requests: read
       contents: read
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
       - uses: dorny/paths-filter@v3
         id: filter
         with:
@@ -140,7 +140,7 @@ jobs:
     needs: changes
     if: success() && needs.changes.outputs.remote_browser == 'true'
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
       - name: Build container
         run: docker build --platform linux/amd64 -t signalco-remote-browser:ci cloud/src/Signalco.Api.RemoteBrowser
       - name: Verify screenshot endpoint on the ingress port
@@ -172,7 +172,7 @@ jobs:
     needs: changes
     if: success() && needs.changes.outputs.cloud == 'true'
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
       - name: Setup .NET
         uses: actions/setup-dotnet@v5
         with:
@@ -196,7 +196,7 @@ jobs:
     needs: changes
     if: success() && github.event_name == 'pull_request' && needs.changes.outputs.station == 'true'
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
       - name: Setup .NET
         uses: actions/setup-dotnet@v5
         with:
@@ -225,7 +225,7 @@ jobs:
           --health-timeout 5s
           --health-retries 10
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
       - name: Setup .NET
         uses: actions/setup-dotnet@v5
         with:
