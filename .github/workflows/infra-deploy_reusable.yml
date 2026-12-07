@@ -34,7 +34,7 @@ jobs:
       contents: read
     steps:
       - name: "Checkout GitHub Action"
-        uses: actions/checkout@v5
+        uses: actions/checkout@v7
 
       - name: Login to Azure
         uses: azure/login@v2
