@@ -23,10 +23,6 @@ export function signedBlobReadUrl(
         resource: SignedResource.C,
         permissions: Permissions.R,
         canonicalizedResource: interpolate`/blob/${account.name}/${container.name}`,
-        contentType: 'application/json',
-        cacheControl: 'max-age=5',
-        contentDisposition: 'inline',
-        contentEncoding: 'deflate',
     });
     return interpolate`https://${account.name}.blob.core.windows.net/${container.name}/${blob.name}?${blobSAS.serviceSasToken}`;
 }
