@@ -18,11 +18,13 @@
 
 Requirements:
 
+- [Node.js](https://nodejs.org/) 26.x
 - [pnpm](https://pnpm.io/installation)
 
-Enable corepack:
+Install and enable Corepack for Node.js 26:
 
 ```bash
+npm install --global corepack
 corepack enable
 ```
 
