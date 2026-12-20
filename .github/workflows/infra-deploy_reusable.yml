@@ -5,6 +5,10 @@ name: "[Infra] Deploy"
 on:
   workflow_call:
     inputs:
+      remoteBrowserImage:
+        description: "Smoke-tested GHCR reference pinned by digest for cloud-primary up"
+        required: false
+        type: string
       project:
         required: true
         type: string
@@ -61,7 +65,7 @@ jobs:
       - name: ✨ Get pnpm store directory
         shell: bash
         run: |
-          echo "STORE_PATH=$(pnpm store path --silent)" >> $GITHUB_ENV
+          echo "STORE_PATH=$(pnpm store path --silent)" >> "$GITHUB_ENV"
 
       - uses: actions/cache@v4
         name: ✨ Setup pnpm cache
@@ -77,11 +81,11 @@ jobs:
       - name: 🔎 Determine stack
         shell: bash
         run: |
-          if [[ $(echo ${BASE_BRANCH#refs/heads/}) = "main" ]]
+          if [[ "${BASE_BRANCH#refs/heads/}" = "main" ]]
           then 
-            echo "stack=production" >> $GITHUB_OUTPUT
+            echo "stack=production" >> "$GITHUB_OUTPUT"
           else
-            echo "stack=${BASE_BRANCH#refs/heads/}" >> $GITHUB_OUTPUT
+            echo "stack=${BASE_BRANCH#refs/heads/}" >> "$GITHUB_OUTPUT"
           fi
         id: extract_branch
         env:
@@ -90,9 +94,18 @@ jobs:
       - name: ⚒️ Build Infrastructure
         run: pnpm build --filter=${{ inputs.packageName }}
 
-      - name: Test email routing adoption
+      - name: Test cloud infrastructure
         if: inputs.project == 'cloud-primary'
-        run: pnpm --filter @infra/cloud-primary test
+        run: |
+          shellcheck ../.github/scripts/*remote-browser*.sh
+          pnpm --filter @infra/cloud-primary test
+          python3 -B -m unittest discover -s apps/cloud-primary/scripts -p 'test_*.py'
+
+      - name: Prepare archive maintenance
+        if: inputs.project == 'cloud-primary' && inputs.command == 'up' && vars.SIGNALCO_ARCHIVE_PRUNING == 'enabled'
+        run: |
+          python3 -m venv "$RUNNER_TEMP/archives"
+          "$RUNNER_TEMP/archives/bin/pip" install --quiet azure-storage-blob==12.27.1
 
       - name: ✋ Set up mutex
         id: mutex-setup
@@ -101,6 +114,7 @@ jobs:
           npm install
           npm install -g
           npx mutex wait signalcoinfra${{ inputs.command }}${{ inputs.project }}
+          echo "acquired=$(date +%s)" >> "$GITHUB_OUTPUT"
           popd
 
       - name: ⚡ Deploy Infrastructure
@@ -114,13 +128,37 @@ jobs:
           work-dir: ./infra/apps/${{ inputs.project }}
           comment-on-pr: false
         env:
+          REMOTE_BROWSER_IMAGE: ${{ inputs.remoteBrowserImage }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           AZURE_STORAGE_ACCOUNT: ${{ secrets.AZURE_STORAGE_ACCOUNT }}
           AZURE_STORAGE_KEY: ${{ secrets.AZURE_STORAGE_KEY }}
+          # Use azure/login for the Key Vault secrets provider, even on runners with an IMDS endpoint.
+          AZURE_TOKEN_CREDENTIALS: AzureCLICredential
           ARM_USE_OIDC: true
           ARM_CLIENT_ID: ${{ secrets.AZURE_CLIENT_ID }}
           ARM_TENANT_ID: ${{ secrets.AZURE_TENANT_ID }}
           ARM_SUBSCRIPTION_ID: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Verify the deployed remote browser
+        if: inputs.project == 'cloud-primary' && inputs.command == 'up'
+        run: ../.github/scripts/verify-remote-browser.sh "${{ steps.extract_branch.outputs.stack }}"
+        env:
+          REMOTE_BROWSER_IMAGE: ${{ inputs.remoteBrowserImage }}
+
+      - name: Prune obsolete Signalco Functions packages
+        if: inputs.project == 'cloud-primary' && inputs.command == 'up' && github.event_name == 'push' && vars.SIGNALCO_ARCHIVE_PRUNING == 'enabled'
+        env:
+          STACK: ${{ steps.extract_branch.outputs.stack }}
+          ACQUIRED: ${{ steps.mutex-setup.outputs.acquired }}
+        run: |
+          # Stop before the 30-minute deployment lease expires, including on slow releases.
+          remaining=$((ACQUIRED + 1500 - $(date +%s)))
+          if (( remaining < 120 )); then
+            echo "::warning::Skipping archive maintenance near the end of the deployment lease"
+            exit 0
+          fi
+          timeout --kill-after=10s "${remaining}s" "$RUNNER_TEMP/archives/bin/python" -B \
+            apps/cloud-primary/scripts/cleanup_archives.py "$STACK" --apply
 
       - name: ✋ Release mutex
         if: always() && steps.mutex-setup.outcome == 'success'
