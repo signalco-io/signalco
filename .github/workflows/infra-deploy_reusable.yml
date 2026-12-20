@@ -102,7 +102,7 @@ jobs:
           python3 -B -m unittest discover -s apps/cloud-primary/scripts -p 'test_*.py'
 
       - name: Prepare archive maintenance
-        if: inputs.project == 'cloud-primary' && inputs.command == 'up'
+        if: inputs.project == 'cloud-primary' && inputs.command == 'up' && vars.SIGNALCO_ARCHIVE_PRUNING == 'enabled'
         run: |
           python3 -m venv "$RUNNER_TEMP/archives"
           "$RUNNER_TEMP/archives/bin/pip" install --quiet azure-storage-blob==12.27.1
@@ -144,7 +144,7 @@ jobs:
           REMOTE_BROWSER_IMAGE: ${{ inputs.remoteBrowserImage }}
 
       - name: Prune obsolete Signalco Functions packages
-        if: inputs.project == 'cloud-primary' && inputs.command == 'up' && github.event_name == 'push'
+        if: inputs.project == 'cloud-primary' && inputs.command == 'up' && github.event_name == 'push' && vars.SIGNALCO_ARCHIVE_PRUNING == 'enabled'
         env:
           STACK: ${{ steps.extract_branch.outputs.stack }}
           ACQUIRED: ${{ steps.mutex-setup.outputs.acquired }}

@@ -59,7 +59,9 @@ To roll back an app after retirement, redeploy its previous verified GHCR digest
 
 ## Azure Functions package retention
 
-Each successful cloud-primary push checks the target environment's Functions
+Keep the repository variable `SIGNALCO_ARCHIVE_PRUNING` unset until both
+environments pass the GHCR rollout checks. After it is set to `enabled`,
+each successful cloud-primary push checks the target environment's Functions
 packages inside the existing deployment lock. The cleanup only touches the
 `zips` container in the two allowlisted Functions storage accounts. An unexpected
 subscription, app inventory, package URL or missing live ZIP stops cleanup.
