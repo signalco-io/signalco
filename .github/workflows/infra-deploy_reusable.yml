@@ -99,6 +99,13 @@ jobs:
         run: |
           shellcheck ../.github/scripts/*remote-browser*.sh
           pnpm --filter @infra/cloud-primary test
+          python3 -B -m unittest discover -s apps/cloud-primary/scripts -p 'test_*.py'
+
+      - name: Prepare archive maintenance
+        if: inputs.project == 'cloud-primary' && inputs.command == 'up'
+        run: |
+          python3 -m venv "$RUNNER_TEMP/archives"
+          "$RUNNER_TEMP/archives/bin/pip" install --quiet azure-storage-blob==12.27.1
 
       - name: ✋ Set up mutex
         id: mutex-setup
@@ -107,6 +114,7 @@ jobs:
           npm install
           npm install -g
           npx mutex wait signalcoinfra${{ inputs.command }}${{ inputs.project }}
+          echo "acquired=$(date +%s)" >> "$GITHUB_OUTPUT"
           popd
 
       - name: ⚡ Deploy Infrastructure
@@ -134,6 +142,21 @@ jobs:
         run: ../.github/scripts/verify-remote-browser.sh "${{ steps.extract_branch.outputs.stack }}"
         env:
           REMOTE_BROWSER_IMAGE: ${{ inputs.remoteBrowserImage }}
+
+      - name: Prune obsolete Signalco Functions packages
+        if: inputs.project == 'cloud-primary' && inputs.command == 'up' && github.event_name == 'push'
+        env:
+          STACK: ${{ steps.extract_branch.outputs.stack }}
+          ACQUIRED: ${{ steps.mutex-setup.outputs.acquired }}
+        run: |
+          # Stop before the 30-minute deployment lease expires, including on slow releases.
+          remaining=$((ACQUIRED + 1500 - $(date +%s)))
+          if (( remaining < 120 )); then
+            echo "::warning::Skipping archive maintenance near the end of the deployment lease"
+            exit 0
+          fi
+          timeout --kill-after=10s "${remaining}s" "$RUNNER_TEMP/archives/bin/python" -B \
+            apps/cloud-primary/scripts/cleanup_archives.py "$STACK" --apply
 
       - name: ✋ Release mutex
         if: always() && steps.mutex-setup.outcome == 'success'

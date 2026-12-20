@@ -57,6 +57,30 @@ the registry is the sole resource scheduled for deletion. Retain the shared
 resource group. Verify the registry is gone and retest both environments.
 To roll back an app after retirement, redeploy its previous verified GHCR digest.
 
+## Azure Functions package retention
+
+Each successful cloud-primary push checks the target environment's Functions
+packages inside the existing deployment lock. The cleanup only touches the
+`zips` container in the two allowlisted Functions storage accounts. An unexpected
+subscription, app inventory, package URL or missing live ZIP stops cleanup.
+The script preserves every app and slot reference, the three newest additional
+packages per function, all uploads from the last 30 days, and blobs with
+snapshots or active leases. The final check verifies the live packages are
+unchanged. Azure soft delete and version retention can delay storage savings.
+
+To preview the counts and bytes from the `infra` directory, use Python 3.10+
+with `azure-storage-blob==12.27.1` and the Signalco subscription selected in
+the Azure CLI. The script uses the current identity and falls back to the
+target storage account's key if the identity lacks Blob data access.
+
+```sh
+python3 -B apps/cloud-primary/scripts/cleanup_archives.py next
+python3 -B apps/cloud-primary/scripts/cleanup_archives.py production
+```
+
+Only the deployment workflow supplies `--apply` while holding the lock.
+The JSON summary reports byte counts for live blobs, excluding retained versions.
+
 ## Cloudflare Email Routing
 
 The `cloud-primary-production` stack adopts the existing `signalco.io` Email
