@@ -22,6 +22,41 @@ pnpm i
 - `pnpm build` - Build all packages
 - `pnpm preview` - Runs infrastructure deployment preview
 
+## Remote browser releases
+
+The remote browser runs on Azure Container Apps. Only the image publishing job on
+a trusted push has package write permission. It tags the Linux AMD64 build in
+`ghcr.io/signalco-io/signalco-remote-browser` with the Git tree ID of the browser
+project. The `next` branch publishes missing builds. Promote the same project
+tree to `main` to reuse the tested build. An infrastructure-only release reuses
+the existing image.
+
+The job signs out of GHCR and checks anonymous access, then runs the screenshot
+fixture against the pinned image. A first publication defaults to private. The
+first deployment stops before changing the Container App if the package is
+private. Only after approval to publish publicly, set the package visibility to
+public and rerun the failed job. The visibility change is permanent. No package
+token is passed to the Container App.
+
+For a local Pulumi update, set `REMOTE_BROWSER_IMAGE` to the verified
+`ghcr.io/signalco-io/signalco-remote-browser@sha256:…` reference. Previews can
+leave it unset. After a successful update, the release checks the ready revision
+and exercises the deployed screenshot endpoint.
+
+### Retiring the previous registry
+
+The `cloud-primary-shared` stack is deployed separately. The existing registry
+is protected in Pulumi state. Keep it available while switching `next` and
+production. Before retiring it, preserve the current and rollback images by
+digest and verify they can be restored. Check that no active revision, other
+consumer or deployment still pulls from `signalco.azurecr.io`.
+
+After both environments pass, review the shared stack and unprotect only the
+`acr-signalco` resource in that stack. Preview the update and proceed only if
+the registry is the sole resource scheduled for deletion. Retain the shared
+resource group. Verify the registry is gone and retest both environments.
+To roll back an app after retirement, redeploy its previous verified GHCR digest.
+
 ## Cloudflare Email Routing
 
 The `cloud-primary-production` stack adopts the existing `signalco.io` Email

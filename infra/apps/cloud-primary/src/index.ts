@@ -9,8 +9,6 @@ import {
     vaultSecret,
     assignFunctionCodeAsync,
     assignFunctionSettings,
-    createContainerRegistry,
-    getContainerRegistry,
     createFunctionsStorage,
     createLogWorkspace,
     createAppInsights,
@@ -37,17 +35,15 @@ import { funcAppPlan } from '../../../packages/pulumi/src/azure/funcAppPlan.js';
 
 const up = async () => {
     const resourceGroupSharedName = 'signalco-shared';
-    const containerRegistryName = 'signalco';
 
     const config = new Config();
     const stack = getStack().replace('cloud-primary-', '');
 
     if (stack === 'shared') {
-        const resourceGroupShared = new ResourceGroup(resourceGroupSharedName, {
+        // The protected registry is retired separately after both stacks use GHCR.
+        new ResourceGroup(resourceGroupSharedName, {
             resourceGroupName: resourceGroupSharedName,
         });
-
-        createContainerRegistry(resourceGroupShared, containerRegistryName, true);
 
         return {};
     } else {
@@ -175,8 +171,7 @@ const up = async () => {
         const insights = createAppInsights(resourceGroup, 'insights', logWorkspace);
 
         // Create internal apps
-        const registry = getContainerRegistry(resourceGroupSharedName, containerRegistryName);
-        const appRb = createRemoteBrowser(resourceGroup, 'rb', registry, logWorkspace, false);
+        const appRb = createRemoteBrowser(resourceGroup, 'rb', logWorkspace, false);
 
         // Create general storage
         const storage = createStorageAccount(resourceGroup, storagePrefix, shouldProtect);
