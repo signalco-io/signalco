@@ -7,29 +7,42 @@ case "$1" in
     *) exit 1 ;;
 esac
 [[ "$REMOTE_BROWSER_IMAGE" == ghcr.io/signalco-io/signalco-remote-browser@sha256:* ]]
+
+# Use a fixed ARM schema across Azure CLI and containerapp extension versions.
+subscription=$(az account show --query id -o tsv)
+[[ "$subscription" == d22db5bd-ca9a-447c-9b1b-dc56aca401d7 ]]
+base="https://management.azure.com/subscriptions/$subscription/resourceGroups/$group/providers/Microsoft.App/containerApps"
+read_apps() {
+    az rest --method get --uri "$base$1?api-version=2025-07-01" -o json --only-show-errors |
+        jq -ce 'select(.nextLink == null) | .value | arrays'
+}
+
 for attempt in {1..30}; do
-    apps=$(az containerapp list --resource-group "$group" -o json --only-show-errors)
-    if app=$(jq -cer --arg image "$REMOTE_BROWSER_IMAGE" '
+    apps=$(read_apps '')
+    app=$(jq -ce --arg image "$REMOTE_BROWSER_IMAGE" '
         [.[] | select(.name | startswith("docker-app-rb"))] | select(length == 1) |
-        .[0] | .properties as $p | select($p.template.containers[0].image == $image and
-            $p.provisioningState == "Succeeded" and $p.latestRevisionName != null and
-            $p.configuration.activeRevisionsMode == "Single" and
-            ($p.configuration.registries | length) == 0 and
-            ($p.configuration.ingress.fqdn | endswith(".azurecontainerapps.io"))) |
-        {name, revision: $p.latestRevisionName, host: $p.configuration.ingress.fqdn}
-        ' <<<"$apps"); then
+        .[0] | .properties as $p |
+        {name, revision: $p.latestRevisionName, host: $p.configuration.ingress.fqdn,
+         imageMatches: ($p.template.containers[0].image == $image),
+         state: $p.provisioningState, mode: $p.configuration.activeRevisionsMode,
+         registryCount: ($p.configuration.registries | length)}
+        ' <<<"$apps")
+    echo "$1 browser ($attempt/30) $app"
+    if jq -e '.imageMatches and .state == "Succeeded" and .mode == "Single" and
+        .revision != null and .registryCount == 0 and (.host | endswith(".azurecontainerapps.io"))' <<<"$app" >/dev/null; then
         # A scaled-to-zero app can omit latestReadyRevisionName. Check the actual traffic target.
-        revisions=$(az containerapp revision list -g "$group" -n "$(jq -r .name <<<"$app")" -o json --only-show-errors)
-        if jq -e --argjson app "$app" --arg image "$REMOTE_BROWSER_IMAGE" '
-            [.[] | select(.properties.active)] | select(length == 1) | .[0] |
-            .name == $app.revision and .properties.provisioningState == "Provisioned" and
-            .properties.trafficWeight == 100 and .properties.template.containers[0].image == $image
-            ' <<<"$revisions" >/dev/null; then
+        revisions=$(read_apps "/$(jq -r .name <<<"$app")/revisions")
+        active=$(jq -c --arg image "$REMOTE_BROWSER_IMAGE" '
+            [.[] | select(.properties.active) | {name, state: .properties.provisioningState,
+              traffic: .properties.trafficWeight, imageMatches: (.properties.template.containers[0].image == $image)}]
+            ' <<<"$revisions")
+        echo "Active revisions $active"
+        if jq -e --argjson app "$app" 'length == 1 and (.[0] | .name == $app.revision and
+            .state == "Provisioned" and .traffic == 100 and .imageMatches)' <<<"$active" >/dev/null; then
             host=$(jq -r .host <<<"$app")
             python3 ../cloud/src/Signalco.Api.RemoteBrowser/smoke-test.py "https://$host" && exit 0
         fi
     fi
-    echo "Waiting for $1 to serve the expected remote browser image ($attempt/30)"
     sleep 10
 done
 exit 1
