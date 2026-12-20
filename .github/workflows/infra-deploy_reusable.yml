@@ -139,26 +139,18 @@ jobs:
           ARM_TENANT_ID: ${{ secrets.AZURE_TENANT_ID }}
           ARM_SUBSCRIPTION_ID: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
 
-      - name: Verify the deployed remote browser
-        if: inputs.project == 'cloud-primary' && inputs.command == 'up'
-        run: ../.github/scripts/verify-remote-browser.sh "${{ steps.extract_branch.outputs.stack }}"
+      - name: Verify Signalco release and apply enabled archive retention
+        if: inputs.project == 'cloud-primary' && inputs.command == 'up' && github.event_name == 'push'
+        run: ../.github/scripts/verify-remote-browser-release.sh
         env:
-          REMOTE_BROWSER_IMAGE: ${{ inputs.remoteBrowserImage }}
-
-      - name: Prune obsolete Signalco Functions packages
-        if: inputs.project == 'cloud-primary' && inputs.command == 'up' && github.event_name == 'push' && vars.SIGNALCO_ARCHIVE_PRUNING == 'enabled'
-        env:
+          PULUMI_BACKEND_URL: azblob://states
+          AZURE_STORAGE_ACCOUNT: ${{ secrets.AZURE_STORAGE_ACCOUNT }}
+          AZURE_STORAGE_KEY: ${{ secrets.AZURE_STORAGE_KEY }}
+          AZURE_TOKEN_CREDENTIALS: AzureCLICredential
           STACK: ${{ steps.extract_branch.outputs.stack }}
+          REMOTE_BROWSER_IMAGE: ${{ inputs.remoteBrowserImage }}
+          ARCHIVE_PRUNING: ${{ vars.SIGNALCO_ARCHIVE_PRUNING }}
           ACQUIRED: ${{ steps.mutex-setup.outputs.acquired }}
-        run: |
-          # Stop before the 30-minute deployment lease expires, including on slow releases.
-          remaining=$((ACQUIRED + 1500 - $(date +%s)))
-          if (( remaining < 120 )); then
-            echo "::warning::Skipping archive maintenance near the end of the deployment lease"
-            exit 0
-          fi
-          timeout --kill-after=10s "${remaining}s" "$RUNNER_TEMP/archives/bin/python" -B \
-            apps/cloud-primary/scripts/cleanup_archives.py "$STACK" --apply
 
       - name: ✋ Release mutex
         if: always() && steps.mutex-setup.outcome == 'success'
