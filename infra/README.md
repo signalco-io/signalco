@@ -81,6 +81,15 @@ python3 -B apps/cloud-primary/scripts/cleanup_archives.py production
 Only the deployment workflow supplies `--apply` while holding the lock.
 The JSON summary reports byte counts for live blobs, excluding retained versions.
 
+## Staging timers
+
+The two public APIs and seven channel apps in `next` set
+`AzureWebJobs.KeepWarm.Disabled=true`. These apps may have slower first requests
+after idle periods. Internal timers, queue triggers, health checks and production
+settings are unchanged. Compare the next Functions account's blob transactions
+and request latency over equivalent weeks. Remove the setting in Pulumi to
+restore warmups.
+
 ## Cloudflare Email Routing
 
 The `cloud-primary-production` stack adopts the existing `signalco.io` Email

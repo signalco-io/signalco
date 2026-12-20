@@ -17,7 +17,7 @@ import {
 import { apiStatusCheck } from '@infra/pulumi/checkly';
 import { dnsRecord, emailRoutingFromConfig } from '@infra/pulumi/cloudflare';
 import { publishProjectAsync } from '@infra/pulumi/dotnet';
-import { ConfCloudApiCheckInterval, ConfPublicSignalRCheckInterval } from './config.js';
+import { ConfCloudApiCheckInterval, ConfPublicSignalRCheckInterval, keepWarmSettings } from './config.js';
 import { createRemoteBrowser } from './createRemoteBrowser.js';
 import { Dashboard } from '@checkly/pulumi';
 import { nextJsApp, vercelApp } from '@infra/pulumi/vercel';
@@ -237,6 +237,7 @@ const up = async () => {
                 {
                     ...sharedEnvVariables,
                     ...internalEnvVariables,
+                    ...keepWarmSettings(stack),
                 },
                 false);
         });
@@ -266,6 +267,7 @@ const up = async () => {
                 channel.codeBlobUlr,
                 {
                     ...sharedEnvVariables,
+                    ...keepWarmSettings(stack),
                 },
                 false,
             );
