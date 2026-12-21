@@ -56,9 +56,9 @@ async function dispatch(request: NextRequest, path: string) {
         response.cookies.set(challengeCookie(purpose), value, { ...cookie, maxAge: challengeAge });
         return response;
     };
-    const finish = async (sub: string, method: Session['method']) => {
+    const finish = async (sub: string, method: Session['method'], verifiedEmail?: string) => {
         await revoke(store, token);
-        const session = await issueSession(store, sub, method);
+        const session = await issueSession(store, sub, method, verifiedEmail);
         const response = ok();
         response.cookies.set(sessionCookie, session, { ...cookie, maxAge: sessionAge });
         for (const purpose of ['email', 'link', 'google', 'login', 'register'])
@@ -107,7 +107,7 @@ async function dispatch(request: NextRequest, path: string) {
             await enableEmail(store, session.sub, result.email!);
             return ok();
         }
-        return finish((await emailAccount(store, result.email!)).sub, 'email');
+        return finish((await emailAccount(store, result.email!)).sub, 'email', result.email);
     }
 
     if (path === 'google/start' && googleId) {

@@ -10,6 +10,7 @@ namespace Signal.Beacon.Application.Signal.Station;
 internal class StationStateManager : IStationStateManager
 {
     private readonly IStationStateService stationStateService;
+    private readonly StationRecovery recovery;
     private readonly IWorkerServiceManager workerServiceManager;
     private readonly IEntitiesDao entitiesDao;
     private readonly IEntityService entityService;
@@ -21,12 +22,14 @@ internal class StationStateManager : IStationStateManager
 
     public StationStateManager(
         IStationStateService stationStateService,
+        StationRecovery recovery,
         IWorkerServiceManager workerServiceManager,
         IEntitiesDao entitiesDao,
         IEntityService entityService,
         ILogger<StationStateManager> logger)
     {
         this.stationStateService = stationStateService ?? throw new ArgumentNullException(nameof(stationStateService));
+        this.recovery = recovery;
         this.workerServiceManager = workerServiceManager ?? throw new ArgumentNullException(nameof(workerServiceManager));
         this.entitiesDao = entitiesDao ?? throw new ArgumentNullException(nameof(entitiesDao));
         this.entityService = entityService ?? throw new ArgumentNullException(nameof(entityService));
@@ -64,6 +67,8 @@ internal class StationStateManager : IStationStateManager
 
             // Ensure station entity exists
             var stationEntity = await this.entitiesDao.GetAsync(state.Id, cancellationToken);
+            if (stationEntity == null && this.recovery.Enabled)
+                return;
             if (stationEntity == null)
                 await this.entityService.UpsertAsync(
                     EntityType.Station,

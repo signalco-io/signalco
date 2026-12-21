@@ -4,6 +4,7 @@ using System.IdentityModel.Tokens.Jwt;
 using System.IO;
 using System.Net;
 using System.Security.Cryptography;
+using System.Text.Json;
 using System.Threading.Tasks;
 using Azure.Core.Serialization;
 using Microsoft.AspNetCore.Http.Connections;
@@ -23,6 +24,7 @@ using Signal.Core.Secrets;
 using Signal.Core.Storage;
 using Signalco.Api.Public.Functions.Entity;
 using Signalco.Api.Public.Functions.SignalR;
+using Signalco.Api.Public.Functions.Station;
 using Signalco.Common.Channel;
 using Xunit;
 
@@ -231,6 +233,38 @@ public class FunctionAuthenticatorTests
         var token = await pat.CreateAsync(Mock.Of<IPatCreate>(p => p.UserId == ExistingId));
         var user = await Authenticator(encodedKey: "invalid").AuthenticateAsync(Request(token));
         Assert.Equal(ExistingId, user.UserId);
+    }
+
+    [Theory]
+    [InlineData(true, true, EntityType.Station, HttpStatusCode.OK)]
+    [InlineData(true, false, EntityType.Station, HttpStatusCode.NotFound)]
+    [InlineData(true, true, EntityType.Device, HttpStatusCode.NotFound)]
+    [InlineData(false, true, EntityType.Station, HttpStatusCode.Unauthorized)]
+    public async Task StationRecoveryRequiresAnExistingPatAndDirectStationAssignment(
+        bool active, bool assigned, EntityType type, HttpStatusCode expected)
+    {
+        var id = Guid.NewGuid().ToString();
+        this.secrets.Setup(s => s.GetSecretAsync(SecretKeys.Auth0.Domain, default)).ReturnsAsync("auth.invalid");
+        this.secrets.Setup(s => s.GetSecretAsync(SecretKeys.Auth0.ApiIdentifier, default)).ReturnsAsync(NextApi);
+        this.secrets.Setup(s => s.GetSecretAsync(SecretKeys.PatSigningToken, default))
+            .ReturnsAsync(Convert.ToBase64String(RandomNumberGenerator.GetBytes(64)));
+        var storage = new Mock<IAzureStorageDao>(MockBehavior.Strict);
+        storage.Setup(s => s.PatExistsAsync(ExistingId, It.IsAny<string>(), default)).ReturnsAsync(active);
+        storage.Setup(s => s.IsUserDirectAssignedAsync(ExistingId, id, default)).ReturnsAsync(assigned);
+        storage.Setup(s => s.GetAsync(id, default)).ReturnsAsync(new Entity(type, id, "private"));
+        var pats = new PatService(Mock.Of<IAzureStorage>(), storage.Object, this.secrets.Object);
+        var token = await pats.CreateAsync(Mock.Of<IPatCreate>(p => p.UserId == ExistingId));
+        var station = new StationAccessFunction(Authenticator(), pats, storage.Object);
+        var response = await station.Run(Request(token), id);
+        Assert.Equal(expected, response.StatusCode);
+        storage.Verify(s => s.GetAsync(id, default), active && assigned ? Times.Once() : Times.Never());
+        if (expected == HttpStatusCode.OK)
+        {
+            response.Body.Position = 0;
+            using var json = await JsonDocument.ParseAsync(response.Body);
+            Assert.Single(json.RootElement.EnumerateObject());
+            Assert.Equal(id, json.RootElement.GetProperty("id").GetString());
+        }
     }
 
     private async Task Reject(string token, FunctionAuth0Authenticator? authenticator = null)

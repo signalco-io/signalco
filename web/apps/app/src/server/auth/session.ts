@@ -3,7 +3,7 @@ import { SignJWT } from 'jose';
 import { type Store, AuthError, digest, opaque } from './store';
 import { getAccount } from './identity';
 
-export type Session = { sub: string; created: number; expires: number; method: 'email' | 'google' | 'passkey' };
+export type Session = { sub: string; created: number; expires: number; method: 'email' | 'google' | 'passkey'; linkedEmail?: string };
 export type Challenge = {
     purpose: string;
     expires: number;
@@ -20,7 +20,13 @@ const sessionKey = (token: string) => 'session-' + digest(token);
 export async function activeSession(store: Store, token: string) {
     if (!token) return;
     const record = await store.read<Session>(sessionKey(token));
-    if (record && record.value.expires > Date.now()) return record.value;
+    if (!record || record.value.expires <= Date.now()) return;
+    const session = record.value;
+    if (session.method === 'email' && session.sub.startsWith('google-oauth2|')) {
+        const { value: account } = await getAccount(store, session.sub);
+        if (!account.emailEnabled || session.linkedEmail !== digest(account.email)) return;
+    }
+    return session;
 }
 
 export async function revoke(store: Store, token: string) {
@@ -29,11 +35,15 @@ export async function revoke(store: Store, token: string) {
     if (record) await store.remove(sessionKey(token), record.etag);
 }
 
-export async function issueSession(store: Store, sub: string, method: Session['method']) {
+export async function issueSession(store: Store, sub: string, method: Session['method'], verifiedEmail?: string) {
     const token = opaque();
     const created = Date.now();
     const expires = created + sessionAge * 1000;
     const value: Session = { sub, created, expires, method };
+    if (method === 'email' && sub.startsWith('google-oauth2|')) {
+        if (!verifiedEmail) throw new AuthError('invalid_request');
+        value.linkedEmail = digest(verifiedEmail);
+    }
     await store.commit({ key: sessionKey(token), value, expires });
     return token;
 }

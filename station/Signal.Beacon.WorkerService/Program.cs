@@ -24,14 +24,15 @@ public static class Program
 {
     public static void Main(string[] args)
     {
-        CreateHostBuilder(args).Build().Run();
+        CreateHostBuilder(args, StationRecovery.FromEnvironment()).Build().Run();
     }
 
-    private static IHostBuilder CreateHostBuilder(string[] args) =>
+    private static IHostBuilder CreateHostBuilder(string[] args, StationRecovery recovery) =>
         Host.CreateDefaultBuilder(args)
             .ConfigureServices(services =>
             {
                 services
+                    .AddSingleton(recovery)
                     .AddHostedService<Worker>()
                     .AddBeaconConfiguration()
                     .AddBeaconApplication()
