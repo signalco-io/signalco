@@ -196,7 +196,7 @@ const up = async () => {
 
         const signalcoApp = nextJsApp('signalco-app', 'app', 'web/apps/app');
         const emailConnection = secret(acsPrimaryConnectionString);
-        const signIn = createSignIn(stack, domainName, resourceGroup, signalcoApp.projectId, emailConnection);
+        const { functionSettings: signIn, nextSignIn } = createSignIn(stack, domainName, resourceGroup, signalcoApp.projectId, emailConnection);
 
         // Create and populate vault
         const vault = createKeyVault(resourceGroup, keyvaultPrefix, shouldProtect, [
@@ -333,6 +333,7 @@ const up = async () => {
         dnsRecord('vercel-doprocess', 'doprocess', 'cname.vercel-dns.com', 'CNAME', false);
 
         return {
+            ...(nextSignIn ? { nextSignIn } : {}),
             signalrUrl: signalr.signalr.hostName,
             internalFunctionUrls: internalFuncs.map(f => f.webApp.hostNames[0]),
             publicUrls: publicFuncs.map(c => c.fullDomainName),

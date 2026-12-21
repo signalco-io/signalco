@@ -26,12 +26,15 @@ for (const [stack, domain] of [['next', 'signalco.dev'], ['production', 'signalc
                 return { keys: [{ value: 'test-storage-key' }] };
             },
         }, 'cloud-primary', `cloud-primary-${stack}`, false);
-        const functions = createSignIn(stack, domain, { name: output('group') }, output(projectId), output('test-email'));
+        const { functionSettings: functions, nextSignIn } = createSignIn(stack, domain, { name: output('group') }, output(projectId), output('test-email'));
         assert.equal(await isSecret(functions.SIGNALCO_AUTH_SIGNING_KEY), true);
         assert.deepEqual(await output(functions).promise(), {
             SIGNALCO_AUTH_ISSUER: `https://app.${domain}`,
             SIGNALCO_AUTH_SIGNING_KEY: signingKey,
         });
+        if (stack === 'next') assert.equal(await isSecret(nextSignIn), true);
+        else assert.equal(nextSignIn, undefined);
+        const web = nextSignIn ? await nextSignIn.promise() : {};
         await runtime.disconnect();
 
         assert.equal(resources['signalco-auth-signing-key'].length, 32);
@@ -39,11 +42,11 @@ for (const [stack, domain] of [['next', 'signalco.dev'], ['production', 'signalc
         assert.equal(resources.saauth.enableHttpsTrafficOnly, true);
         assert.equal(resources['auth-signin'].accountName, 'saauth');
         assert.equal(resources['auth-signin'].tableName, 'signin');
-        const web = {};
         for (const variable of Object.values(resources).filter(input => input.projectId)) {
+            assert.equal(stack, 'production');
             assert.equal(variable.projectId, projectId);
-            assert.deepEqual(variable.targets, [stack === 'next' ? 'preview' : 'production']);
-            assert.equal(variable.gitBranch, stack === 'next' ? 'next' : undefined);
+            assert.deepEqual(variable.targets, ['production']);
+            assert.equal(variable.gitBranch, undefined);
             assert.equal(variable.sensitive, true);
             assert.equal(isRpcSecret(variable.value), true);
             web[variable.key] = unwrapRpcSecret(variable.value);
