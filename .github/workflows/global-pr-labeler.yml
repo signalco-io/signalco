@@ -5,7 +5,8 @@ name: "[Global] PR Labeler"
 on:
   # SPR runs on opened, reopened, synchronize and edited pull requests.
   workflow_run:
-    workflows: ["[Global] SPR"]
+    # GitHub matches workflow names as patterns. Treat the brackets literally.
+    workflows: ['\[Global\] SPR']
     types: [completed]
 
 jobs:
