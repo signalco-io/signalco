@@ -34,6 +34,7 @@
             "Dashboard": "Nadzorna ploča",
             "DashboardSettingName": "Naziv",
             "DashboardSettings": "Postavke nadzorne ploče",
+            "DashboardsLoadingError": "Došlo je do pogreške pri učitavanju nadzornih ploča. Osvježite stranicu.",
             "DeleteButtonLabel": "Izbriši...",
             "DeleteTitle": "Izbriši nadzornu ploču",
             "EditWidgets": "Uredi widgete...",
@@ -89,6 +90,7 @@
             "hr": "Hrvatski"
         },
         "Nav": {
+            "Spaces": "Prostori",
             "Dashboards": "Nadzorne ploče",
             "Entities": "Entiteti",
             "Processes": "Procesi",

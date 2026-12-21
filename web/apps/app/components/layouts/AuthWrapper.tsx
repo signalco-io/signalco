@@ -3,6 +3,7 @@
 import React, { PropsWithChildren } from 'react';
 import { useRouter } from 'next/navigation';
 import { Auth0Provider } from '@auth0/auth0-react';
+import { signalcoApiAudience } from '../../src/services/AppSettingsProvider';
 import WithAuth from './WithAuth';
 
 export function AuthWrapper(props: PropsWithChildren) {
@@ -22,7 +23,7 @@ export function AuthWrapper(props: PropsWithChildren) {
         <Auth0Provider
             authorizationParams={{
                 redirect_uri: redirectUri,
-                audience: 'https://api.signalco.io',
+                audience: signalcoApiAudience(),
                 scope: 'profile email'
             }}
             onRedirectCallback={(appState) => {
