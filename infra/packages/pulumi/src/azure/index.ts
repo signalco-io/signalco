@@ -1,5 +1,4 @@
 export * from './assignCustomDomain.js';
-export * from './containerRegistry.js';
 export * from './assignFunctionSettings.js';
 export * from './createAppInsights.js';
 export * from './createStorageAccount.js';
@@ -7,7 +6,6 @@ export * from './assignFunctionCodeAsync.js';
 export * from './createKeyVault.js';
 export * from './createSignalR.js';
 export * from './createContainerApp.js';
-export * from './createContainerImage.js';
 export * from './createFunction.js';
 export * from './createFunctionsStorage.js';
 export * from './createKeyVault.js';

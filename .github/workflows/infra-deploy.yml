@@ -11,6 +11,7 @@ on:
       - "web/**"
       - ".github/workflows/infra-deploy.yml"
       - ".github/workflows/infra-deploy_reusable.yml"
+      - ".github/scripts/*remote-browser*.sh"
       - ".github/workflows/web-vercel-deploy_reusable.yml"
 
 jobs:
@@ -21,7 +22,7 @@ jobs:
       pull-requests: read
       contents: read
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
       - uses: dorny/paths-filter@v3
         id: filter
         with:
@@ -31,6 +32,8 @@ jobs:
               - infra/**
               - .github/workflows/ci.yml
               - .github/workflows/infra-deploy_reusable.yml
+              - .github/workflows/infra-deploy.yml
+              - .github/scripts/*remote-browser*.sh
             web:
               - web/**
               - .github/workflows/ci.yml
@@ -40,14 +43,35 @@ jobs:
       infra: ${{ steps.filter.outputs.infrastructure }}
       web: ${{ steps.filter.outputs.web }}
 
+  remote_browser_image:
+    name: Verify remote browser image
+    needs: changes
+    if: needs.changes.outputs.infra == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    concurrency: remote-browser-image
+    outputs:
+      image: ${{ steps.image.outputs.image }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - id: image
+        run: .github/scripts/remote-browser-image.sh
+        env:
+          GH_TOKEN: ${{ github.token }}
+
   infra_cloud-primary_up:
     name: "Cloud Primary infrastructure (deploy)"
-    needs: changes
+    needs: [changes, remote_browser_image]
     if: success() && needs.changes.outputs.infra == 'true'
     uses: ./.github/workflows/infra-deploy_reusable.yml
     with:
       project: "cloud-primary"
       packageName: "@infra/cloud-primary"
+      remoteBrowserImage: ${{ needs.remote_browser_image.outputs.image }}
       baseRef: ${{ github.ref }}
       command: "up"
     secrets: inherit
@@ -184,6 +208,7 @@ jobs:
     name: "[Deploy] OK"
     needs:
       [
+        remote_browser_image,
         infra_cloud-primary_up,
         infra_workingparty_up,
         infra_doprocess_up,

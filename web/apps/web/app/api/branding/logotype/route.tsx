@@ -1,6 +1,8 @@
+import { readFile } from 'node:fs/promises';
+import { join } from 'node:path';
 import { ImageResponse } from 'next/og';
 
-export const runtime = 'edge';
+export const runtime = 'nodejs';
 
 export async function GET(request: Request) {
     try {
@@ -14,9 +16,7 @@ export async function GET(request: Request) {
         const width = searchParams.get('width') ? parseInt(searchParams.get('width') ?? '') : undefined;
         const height = searchParams.get('height') ? parseInt(searchParams.get('height') ?? '') : undefined;
 
-        const fontData = await fetch(
-            new URL('../../../../public/assets/fonts/Montserrat-Regular.ttf', import.meta.url),
-        ).then((res) => res.arrayBuffer());
+        const fontData = await readFile(join(process.cwd(), 'public/assets/fonts/Montserrat-Regular.ttf'));
 
         const paddingTop = textHeight ? Math.ceil(textHeight / 10.5) : Math.ceil((textWidth ?? 0) / 40);
         const fixedHeight = textHeight ?? (666 / 2810) * ((textWidth ?? 0) + paddingTop * 4);
