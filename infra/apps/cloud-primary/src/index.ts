@@ -1,4 +1,4 @@
-import { Config, getStack, interpolate } from '@pulumi/pulumi';
+import { Config, getStack, interpolate, secret } from '@pulumi/pulumi';
 import { ResourceGroup } from '@pulumi/azure-native/resources/index.js';
 import {
     createSignalR,
@@ -19,6 +19,7 @@ import { dnsRecord, emailRoutingFromConfig } from '@infra/pulumi/cloudflare';
 import { publishProjectAsync } from '@infra/pulumi/dotnet';
 import { ConfCloudApiCheckInterval, ConfPublicSignalRCheckInterval, keepWarmSettings } from './config.js';
 import { createRemoteBrowser } from './createRemoteBrowser.js';
+import { createSignIn } from './createSignIn.js';
 import { Dashboard } from '@checkly/pulumi';
 import { nextJsApp, vercelApp } from '@infra/pulumi/vercel';
 import { createChannelFunction } from './createChannelFunction.js';
@@ -193,6 +194,10 @@ const up = async () => {
                 { subdomain: 'system', displayName: 'Signalco' },
             ], { manageSpf: !mailRouting });
 
+        const signalcoApp = nextJsApp('signalco-app', 'app', 'web/apps/app');
+        const emailConnection = secret(acsPrimaryConnectionString);
+        const signIn = createSignIn(stack, domainName, resourceGroup, signalcoApp.projectId, emailConnection);
+
         // Create and populate vault
         const vault = createKeyVault(resourceGroup, keyvaultPrefix, shouldProtect, [
             ...publicFuncs.map(c => webAppIdentity(c.webApp)),
@@ -218,7 +223,7 @@ const up = async () => {
         };
 
         const internalEnvVariables = {
-            AcsConnectionString: acsPrimaryConnectionString,
+            AcsConnectionString: emailConnection,
             AcsDomain: acsDomainName,
             'Auth0_ClientId_Station': config.requireSecret('secret-auth0ClientIdStation'),
             'Auth0_ClientSecret_Station': config.requireSecret('secret-auth0ClientSecretStation'),
@@ -237,6 +242,7 @@ const up = async () => {
                 {
                     ...sharedEnvVariables,
                     ...internalEnvVariables,
+                    ...(func.shortName === 'cpub' ? signIn : {}),
                     ...keepWarmSettings(stack),
                 },
                 false);
@@ -267,6 +273,8 @@ const up = async () => {
                 channel.codeBlobUlr,
                 {
                     ...sharedEnvVariables,
+                    // Only these channels have web-authenticated handlers. GitHubApp does not.
+                    ...(productionChannelNames.includes(channel.name) ? signIn : {}),
                     ...keepWarmSettings(stack),
                 },
                 false,
@@ -305,7 +313,6 @@ const up = async () => {
 
         // Vercel apps
         nextJsApp('signalco-blog', 'blog', 'web/apps/blog');
-        nextJsApp('signalco-app', 'app', 'web/apps/app');
         nextJsApp('signalco-web', 'web', 'web/apps/web');
         nextJsApp('slco', 'slco', 'web/apps/slco');
         nextJsApp('brandgrab', 'brandgrab', 'web/apps/brandgrab');

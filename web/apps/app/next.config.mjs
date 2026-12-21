@@ -35,7 +35,12 @@ const nextConfig = {
                 [
                     knownSecureHeadersExternalUrls.signalco,
                     knownSecureHeadersExternalUrls.hcaptcha,
-                    knownSecureHeadersExternalUrls.auth0('dfnoise.eu'),
+                    {
+                        scriptSrc: ['https://accounts.google.com/gsi/client'],
+                        frameSrc: ['https://accounts.google.com/gsi/'],
+                        connectSrc: ['https://accounts.google.com/gsi/'],
+                        styleSrc: ['https://accounts.google.com/gsi/style']
+                    },
                     knownSecureHeadersExternalUrls.google,
                     knownSecureHeadersExternalUrls.googleFonts,
                     knownSecureHeadersExternalUrls.mapbox,

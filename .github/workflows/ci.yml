@@ -183,6 +183,8 @@ jobs:
       - name: Test
         run: dotnet test --configuration Release --nologo
         working-directory: ./cloud/src/Signalco.Func.Internal.UsageProcessor.Tests
+      - name: Test first-party API authentication
+        run: dotnet test cloud/src/Signal.Api.Common.Tests/Signal.Api.Common.Tests.csproj --configuration Release --nologo
 
   station_ci:
     strategy:
@@ -312,7 +314,8 @@ jobs:
   deploy_app:
     name: "App (preview)"
     needs: analyze_app
-    if: ${{ success() }}
+    # Branch releases wait for the authentication infrastructure in infra-deploy.
+    if: success() && github.event_name == 'pull_request' && github.head_ref != 'next'
     uses: ./.github/workflows/web-vercel-deploy_reusable.yml
     with:
       name: "app"

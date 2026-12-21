@@ -5,11 +5,11 @@ import { Typography } from '@signalco/ui-primitives/Typography';
 import { Stack } from '@signalco/ui-primitives/Stack';
 import { Button } from '@signalco/ui-primitives/Button';
 import { showNotification } from '@signalco/ui-notifications';
-import { FormBuilder } from '@enterwell/react-form-builder';
-import { useDeveloperForm } from '../hooks/useDeveloperForm';
+import useLocale from '../../../src/hooks/useLocale';
+import { signalcoApiEndpoint } from '../../../src/services/AppSettingsProvider';
 
 export function DeveloperSettings() {
-    const form = useDeveloperForm();
+    const { t } = useLocale('App', 'Settings');
 
     const [workerRegistration, setWorkerRegistration] = useState<ServiceWorkerRegistration | undefined>();
     useEffect(() => {
@@ -40,7 +40,10 @@ export function DeveloperSettings() {
 
     return (
         <Stack spacing={2}>
-            <FormBuilder form={form} />
+            <Stack spacing={1}>
+                <Typography level="h5">{t('ApiEndpoint')}</Typography>
+                <Typography level="body2">{signalcoApiEndpoint()}</Typography>
+            </Stack>
             <Stack spacing={1}>
                 <Typography level="h5">Service Worker</Typography>
                 <Typography level="body2">Service worker is {workerRegistration ? 'registered' : 'not registered'}</Typography>

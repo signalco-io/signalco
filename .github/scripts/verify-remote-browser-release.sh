@@ -33,6 +33,10 @@ fi
 unset secret
 ../.github/scripts/verify-remote-browser.sh "$STACK"
 
+if ! timeout --kill-after=5s 90s python3 -B apps/cloud-primary/scripts/identity_inventory.py "$STACK"; then
+    echo "::warning::Could not verify Signalco identity counts. Check Azure Table access and storage scope for $STACK."
+fi
+
 if [[ "${ARCHIVE_PRUNING:-}" == enabled ]]; then
     # Stay inside the 30-minute deployment lease even on a slow release.
     remaining=$((ACQUIRED + 1500 - $(date +%s)))

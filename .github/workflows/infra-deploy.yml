@@ -141,15 +141,18 @@ jobs:
 
   vercel_app_deploy:
     name: "Vercel app (deploy)"
-    needs: changes
-    if: success() && needs.changes.outputs.web == 'true'
+    needs: [changes, infra_cloud-primary_up]
+    if: >-
+      !cancelled() && needs.changes.result == 'success' &&
+      (needs.changes.outputs.web == 'true' || needs.changes.outputs.infra == 'true') &&
+      (needs.infra_cloud-primary_up.result == 'success' || needs.changes.outputs.infra != 'true')
     uses: ./.github/workflows/web-vercel-deploy_reusable.yml
     with:
       name: "app"
       path: "web/apps/app"
       vercelProjectId: "prj_q8N5ElZfzvq4BjEMBIsyEfqe4jsI"
-      preview: false
-      environment: ${{ github.ref == 'refs/heads/main' && 'production' || 'development' }}
+      preview: ${{ github.ref == 'refs/heads/next' }}
+      environment: ${{ github.ref == 'refs/heads/main' && 'production' || 'preview' }}
     secrets: inherit
 
   vercel_web_deploy:

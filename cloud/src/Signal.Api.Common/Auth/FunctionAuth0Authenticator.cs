@@ -8,6 +8,7 @@ using System.Text.Json.Serialization;
 using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.Azure.Functions.Worker.Http;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
 using Signal.Core.Auth;
 using Signal.Core.Secrets;
@@ -16,10 +17,12 @@ namespace Signal.Api.Common.Auth;
 
 public class FunctionAuth0Authenticator(
         ISecretsProvider secretsProvider,
+        IConfiguration configuration,
         ILogger<FunctionAuth0Authenticator> logger)
     : IFunctionAuthenticator
 {
     private const string RefreshTokenUrlPath = "/oauth/token";
+    private readonly SignalcoWebAuthenticator web = new(configuration);
     private IJwtAuthenticator? authenticator;
 
     private async Task<Auth0Authenticator> InitializeAuthenticatorAsync(bool allowExpiredToken, CancellationToken cancellationToken = default)
@@ -34,13 +37,17 @@ public class FunctionAuth0Authenticator(
         string refreshToken,
         CancellationToken cancellationToken = default)
     {
+        var token = request.GetBearerToken();
+        if (this.web.Handles(token))
+            throw new AuthenticationExpectedHttpException("Web tokens cannot refresh a station session.");
+
         var refreshAuthenticator = await this.InitializeAuthenticatorAsync(true, cancellationToken);
         if (refreshAuthenticator == null)
             throw new NullReferenceException("Authenticator failed to initialize.");
 
         // We don't really need the info about user, but we want to make sure
         // token was valid before it expired so we authenticate without lifetime validation
-        await refreshAuthenticator.AuthenticateAsync(request, cancellationToken);
+        await refreshAuthenticator.AuthenticateAsync(token, cancellationToken);
 
         // Request new token
         var domainTask = secretsProvider.GetSecretAsync(SecretKeys.Auth0.Domain, cancellationToken);
@@ -99,11 +106,15 @@ public class FunctionAuth0Authenticator(
     {
         try
         {
+            var token = request.GetBearerToken();
+            if (this.web.Handles(token))
+                return this.web.Authenticate(token);
+
             this.authenticator ??= await this.InitializeAuthenticatorAsync(false, cancellationToken);
             if (this.authenticator == null)
                 throw new NullReferenceException("Authenticator failed to initialize.");
 
-            var (user, _) = await this.authenticator.AuthenticateAsync(request, cancellationToken);
+            var (user, _) = await this.authenticator.AuthenticateAsync(token, cancellationToken);
             var nameIdentifier = user.Claims.FirstOrDefault(c => c.Type == ClaimTypes.NameIdentifier)?.Value;
             if (string.IsNullOrWhiteSpace(nameIdentifier))
                 throw new AuthenticationExpectedHttpException("NameIdentifier claim not present.");
@@ -112,8 +123,9 @@ public class FunctionAuth0Authenticator(
         }
         catch (Exception ex)
         {
-            logger.LogError(ex, "Authorization failed");
-            throw new AuthenticationExpectedHttpException(ex.Message);
+            // Token validation exceptions may include details of the token or configured keys.
+            logger.LogWarning("Authorization failed ({ErrorType})", ex.GetType().Name);
+            throw new AuthenticationExpectedHttpException("Invalid or expired bearer token.");
         }
     }
 

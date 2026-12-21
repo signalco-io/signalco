@@ -36,14 +36,17 @@ export async function requestAsync(
     data?: unknown,
     headers?: Record<string, string>
 ) {
+    const urlResolved = new URL(isAbsoluteUrl(url) ? url : getApiUrl(url));
+    if (urlResolved.origin !== new URL(signalcoApiEndpoint()).origin)
+        throw new Error('Unexpected API origin.');
     const token = await _getBearerTokenAsync();
     try {
-        const urlResolved = new URL(isAbsoluteUrl(url) ? url : getApiUrl(url));
         if (method === 'get' && data != null) {
             urlResolved.search = new URLSearchParams(data as (string | Record<string, string> | string[][] | URLSearchParams)).toString();
         }
         const response = await fetch(urlResolved, {
             method: method,
+            redirect: 'error',
             body: method !== 'get' ? JSON.stringify(data) : undefined,
             headers: {
                 Accept: 'application/json',

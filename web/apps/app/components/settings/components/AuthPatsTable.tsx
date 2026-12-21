@@ -8,8 +8,6 @@ import { useAllAuthPats } from '../../../src/hooks/signalco/pats/useAuthPats';
 export function AuthPatsTable() {
     const { data: pats, isLoading, error } = useAllAuthPats();
 
-    console.log(pats);
-
     return (
         <div className="rounded-lg border">
             <Loadable isLoading={isLoading} error={error} loadingLabel="Loading PATs...">
