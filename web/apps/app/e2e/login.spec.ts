@@ -149,6 +149,12 @@ async function beginLogin(page: Page, baseURL: string, {
                     return route.fulfill({ status: 502, headers });
                 return route.fulfill({ headers, json: { url: hubOrigin + '/client/?hub=contacts', accessToken: 'offline-hub-token' } });
             }
+            if (pathname === '/api/auth/pats' && request.method() === 'POST') {
+                const data = request.postDataJSON();
+                if (data.alias !== 'Station' || !data.expire?.endsWith('Z') || Date.parse(data.expire) <= Date.now())
+                    return route.fulfill({ status: 400, headers, json: {} });
+                return route.fulfill({ headers, json: { pat: 'local-test-value' } });
+            }
             if (pathname === '/api/auth/pats')
                 return route.fulfill({ headers, json: [] });
             return route.fulfill({ headers, json: pathname === '/api/entities' ? [dashboard] : dashboard });
@@ -261,5 +267,24 @@ test('enroll a passkey, sign out, then sign back in with the same authenticator'
         'email/start', 'email/verify', 'passkey/register/options', 'passkey/register/verify',
         'logout', 'passkey/login/options', 'passkey/login/verify'
     ]);
+    expect(login.errors).toEqual([]);
+});
+
+test('Station recovery tokens need a future expiry and are shown only once', async ({ page, baseURL }) => {
+    const login = await beginLogin(page, baseURL!, { path: '/settings?category=auth' });
+    await submitEmail(page, code);
+    const open = page.getByRole('button', { name: 'New PAT' });
+    await open.click();
+    await page.getByLabel('Alias', { exact: true }).fill('Station');
+    const expiry = page.getByLabel('Expires (local time)');
+    await expiry.fill('2001-01-01T10:00');
+    await page.getByRole('button', { name: 'Create token' }).click();
+    await expect(page.getByText('Choose a future expiry.')).toBeVisible();
+    await expiry.fill('2099-01-01T10:00');
+    await page.getByRole('button', { name: 'Create token' }).click();
+    await expect(page.getByText(/Copy the token now/)).toBeVisible();
+    await page.keyboard.press('Escape');
+    await open.click();
+    await expect(page.getByText(/Copy the token now/)).toHaveCount(0);
     expect(login.errors).toEqual([]);
 });

@@ -141,6 +141,9 @@ jobs:
 
   vercel_app_deploy:
     name: "Vercel app (deploy)"
+    permissions:
+      id-token: write
+      contents: read
     needs: [changes, infra_cloud-primary_up]
     if: >-
       !cancelled() && needs.changes.result == 'success' &&

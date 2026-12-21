@@ -16,12 +16,12 @@ namespace Signal.Beacon.Application.Signal.Client;
 
 internal class SignalcoClient : ISignalClient, ISignalcoClientAuthFlow
 {
-    private const string ApiUrl = "https://api.signalco.io/api";
+    internal const string ApiUrl = "https://api.signalco.io/api";
 
     private static readonly string ApiStationRefreshTokenUrl = "/station/refresh-token";
 
     private readonly ILogger<SignalcoClient> logger;
-    private readonly HttpClient client = new();
+    private readonly HttpClient client = new(new HttpClientHandler { AllowAutoRedirect = false });
     private AuthToken? token;
     private readonly SemaphoreSlim renewLock = new(1, 1);
     private readonly AsyncCircuitBreakerPolicy circuitBreakerPolicy;
@@ -69,6 +69,10 @@ internal class SignalcoClient : ISignalClient, ISignalcoClientAuthFlow
         // Not expired
         if (DateTime.UtcNow < this.token.Expire)
             return;
+
+        // A recovery PAT is never a device grant. Do not send it to the refresh endpoint.
+        if (string.IsNullOrEmpty(this.token.RefreshToken))
+            throw new InvalidOperationException("Station PAT expired. Replace SIGNALCO_STATION_PAT and restart.");
 
         // Lock
         try

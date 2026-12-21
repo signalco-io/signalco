@@ -22,7 +22,6 @@ export function createSignIn(
             throw new Error('Unexpected Signalco app project');
         return id;
     });
-    const target = production ? { targets: ['production'] } : { targets: ['preview'], gitBranch: 'next' };
 
     // The app can only reach sign-in state, never the main user, grant or PAT tables.
     const storage = createStorageAccount(resourceGroup, 'auth', production);
@@ -44,15 +43,22 @@ export function createSignIn(
         SIGNALCO_AUTH_EMAIL: emailConnection,
         SIGNALCO_AUTH_SENDER: `system@${domain}`,
     };
+    // The CLI-deployed Vercel project has no Git integration. A preview target
+    // would share credentials with every PR. Only the trusted next deployment
+    // reads this encrypted output and passes it to its individual deployment.
+    if (!production) {
+        const nextSignIn = secret(projectId.apply(() => webSettings));
+        return { functionSettings, nextSignIn };
+    }
     for (const [name, value] of Object.entries(webSettings)) {
         new ProjectEnvironmentVariable(`vercel-app-${name}`, {
             projectId,
             key: name,
             value: secret(value),
             sensitive: true,
-            ...target,
+            targets: ['production'],
         }, { dependsOn: [table], additionalSecretOutputs: ['value'] });
     }
 
-    return functionSettings;
+    return { functionSettings };
 }

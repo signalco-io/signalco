@@ -45,6 +45,7 @@ public interface IAzureStorageDao
         CancellationToken cancellationToken = default);
 
     Task<bool> IsUserAssignedAsync(string userId, string entityId, CancellationToken cancellationToken = default);
+    Task<bool> IsUserDirectAssignedAsync(string userId, string entityId, CancellationToken cancellationToken = default);
 
     Task<IEnumerable<IContactHistoryItem>> ContactHistoryAsync(
         IContactPointer contactPointer,

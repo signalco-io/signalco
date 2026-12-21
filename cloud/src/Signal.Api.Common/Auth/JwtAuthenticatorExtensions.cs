@@ -26,7 +26,7 @@ public static class JwtAuthenticatorExtensions
         CancellationToken cancellationToken = default) =>
         @this.AuthenticateAsync(request.GetBearerToken(), cancellationToken);
 
-    internal static string GetBearerToken(this HttpRequestData request)
+    public static string GetBearerToken(this HttpRequestData request)
     {
         if (!request.Headers.TryGetValues("Authorization", out var values) ||
             values.ToArray() is not [var header] ||

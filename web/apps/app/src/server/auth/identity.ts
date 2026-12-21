@@ -31,14 +31,14 @@ export async function getAccount(store: Store, sub: string) {
 // contains unverified and sometimes missing email addresses, never login bindings.
 export async function emailAccount(store: Store, email: string) {
     const key = emailKey(email);
-    const binding = await store.read<string>(key);
-    if (binding) {
+    const binding = await store.read<string | null>(key);
+    if (binding?.value) {
         const { value } = await getAccount(store, binding.value);
         if (!value.emailEnabled || value.email !== email) throw new AuthError('conflict', 409);
         return value;
     }
     const user: Account = { sub: 'email|' + opaque(), email, emailEnabled: true, credentials: [], handle: opaque() };
-    await store.commit({ key, value: user.sub }, { key: userKey(user.sub), value: user });
+    await store.commit({ key, value: user.sub, etag: binding?.etag }, { key: userKey(user.sub), value: user });
     return user;
 }
 
@@ -46,8 +46,10 @@ export async function enableEmail(store: Store, sub: string, email: string) {
     const { value, etag } = await getAccount(store, sub);
     if (value.email !== email) throw new AuthError('invalid_request');
     if (value.emailEnabled) return;
+    const binding = await store.read<string | null>(emailKey(email));
+    if (binding?.value) throw new AuthError('conflict', 409);
     await store.commit(
-        { key: emailKey(email), value: sub },
+        { key: emailKey(email), value: sub, etag: binding?.etag },
         { key: userKey(sub), etag, value: { ...value, emailEnabled: true } }
     );
 }
@@ -61,7 +63,18 @@ export async function googleAccount(store: Store, id: string, email: string, nam
     const existing = await store.read<Account>(key);
     if (existing) {
         if (existing.value.sub !== sub) throw new AuthError('conflict', 409);
-        return existing.value;
+        if (existing.value.email === email) return existing.value;
+
+        // A Workspace address can be renamed or reassigned. Retain the immutable
+        // subject and passkeys, revoke the old email login and require new proof.
+        const updated = { ...existing.value, email, emailEnabled: false };
+        const oldKey = emailKey(existing.value.email);
+        const old = await store.read<string | null>(oldKey);
+        await store.commit(
+            { key, etag: existing.etag, value: updated },
+            ...old?.value === sub ? [{ key: oldKey, etag: old.etag, value: null }] : []
+        );
+        return updated;
     }
     const user: Account = {
         sub, email, name: name?.slice(0, 100),

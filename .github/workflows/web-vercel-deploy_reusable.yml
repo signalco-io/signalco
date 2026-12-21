@@ -71,14 +71,37 @@ jobs:
         run: npm i --g vercel@latest
 
       - name: ⚙️ Pull Vercel Environment Information
-        run: vercel pull --yes --environment=${{ inputs.environment }} ${{ inputs.name == 'app' && github.ref == 'refs/heads/next' && '--git-branch=next' || '' }} --token=${{ secrets.VERCEL_TOKEN }}
+        run: vercel pull --yes --environment=${{ inputs.environment }} --token=${{ secrets.VERCEL_TOKEN }}
 
       - name: ⚒️ Build app
         run: vercel build ${{ inputs.preview == false && '--prod' }} --token=${{ secrets.VERCEL_TOKEN }}
 
+      - name: Authenticate trusted next release
+        if: &appNext github.event_name == 'push' && github.ref == 'refs/heads/next' && inputs.name == 'app' && inputs.preview
+        uses: azure/login@v2
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Install Pulumi CLI
+        if: *appNext
+        uses: pulumi/actions@v6
+
+      - name: Deploy next app with isolated runtime credentials
+        if: *appNext
+        run: python3 -B infra/apps/cloud-primary/scripts/deploy_next.py
+        env:
+          PULUMI_BACKEND_URL: azblob://states
+          AZURE_STORAGE_ACCOUNT: ${{ secrets.AZURE_STORAGE_ACCOUNT }}
+          AZURE_STORAGE_KEY: ${{ secrets.AZURE_STORAGE_KEY }}
+          AZURE_TOKEN_CREDENTIALS: AzureCLICredential
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          SIGNALCO_GOOGLE_CLIENT_ID: ${{ vars.SIGNALCO_GOOGLE_CLIENT_ID_NEXT }}
+
       - name: 🚀 Deploy Preview to Vercel
         run: vercel deploy --prebuilt --archive=tgz --token=${{ secrets.VERCEL_TOKEN }}
-        if: ${{ inputs.preview == true }}
+        if: inputs.preview && !(github.event_name == 'push' && github.ref == 'refs/heads/next' && inputs.name == 'app')
 
       - name: 🚀 Deploy Production to Vercel
         run: vercel deploy --prebuilt --prod --token=${{ secrets.VERCEL_TOKEN }} ${{ inputs.environment == 'development' && '--skip-domain' || ''}}

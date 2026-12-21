@@ -157,6 +157,24 @@ test('email verification alone cannot claim a legacy Google subject or replace a
     assert.equal((await emailAccount(store, email)).sub, independent.sub);
 });
 
+test('renamed Google accounts keep their identity and stop accepting the old inbox', async () => {
+    const store = new MemoryStore();
+    const google = await googleAccount(store, '98765', email);
+    await enableEmail(store, google.sub, email);
+    const token = await issueSession(store, google.sub, 'email', email);
+    assert.ok(await activeSession(store, token));
+    const changed = await googleAccount(store, '98765', 'new@example.test');
+    assert.equal(changed.sub, google.sub);
+    assert.equal(changed.handle, google.handle);
+    assert.equal(changed.emailEnabled, false);
+    assert.equal(await activeSession(store, token), undefined);
+    assert.notEqual((await emailAccount(store, email)).sub, google.sub);
+    await assert.rejects(enableEmail(store, google.sub, email), { code: 'invalid_request' });
+    await enableEmail(store, google.sub, changed.email);
+    assert.equal((await emailAccount(store, changed.email)).sub, google.sub);
+    assert.equal(await activeSession(store, token), undefined);
+});
+
 test('concurrent OTP redemption and email creation each have one winner', async () => {
     const store = new MemoryStore();
     const { token, code } = await createCode(store, key, email);

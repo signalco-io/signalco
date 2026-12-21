@@ -397,7 +397,7 @@ internal class AzureStorageDao : IAzureStorageDao
         }
     }
 
-    private async Task<bool> IsUserDirectAssignedAsync(
+    public async Task<bool> IsUserDirectAssignedAsync(
         string userId,
         string entityId,
         CancellationToken cancellationToken = default)
