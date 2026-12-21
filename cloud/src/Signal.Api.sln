@@ -68,6 +68,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Signalco.Channel.Station", 
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Signalco.Func.Internal.UsageProcessor.Tests", "Signalco.Func.Internal.UsageProcessor.Tests\Signalco.Func.Internal.UsageProcessor.Tests.csproj", "{86AF52E2-C7A8-4630-BD18-8A52C189C255}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Signal.Api.Common.Tests", "Signal.Api.Common.Tests\Signal.Api.Common.Tests.csproj", "{A7A9C943-A4F0-4183-B4EE-1AAE005BDF10}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -174,6 +176,10 @@ Global
 		{86AF52E2-C7A8-4630-BD18-8A52C189C255}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{86AF52E2-C7A8-4630-BD18-8A52C189C255}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{86AF52E2-C7A8-4630-BD18-8A52C189C255}.Release|Any CPU.Build.0 = Release|Any CPU
+		{A7A9C943-A4F0-4183-B4EE-1AAE005BDF10}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{A7A9C943-A4F0-4183-B4EE-1AAE005BDF10}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{A7A9C943-A4F0-4183-B4EE-1AAE005BDF10}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{A7A9C943-A4F0-4183-B4EE-1AAE005BDF10}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
@@ -204,6 +210,7 @@ Global
 		{7E0F69DB-97C3-48CF-9CDC-BB567541B9D4} = {22B3C3FC-54BE-4990-8BB6-55141C315A04}
 		{94C45E31-C678-4638-8C20-9468998F519D} = {DCF287D4-46DA-4E27-80CD-34EEDC3766A4}
 		{86AF52E2-C7A8-4630-BD18-8A52C189C255} = {F8CEDDCF-4DC6-46FE-9F9B-D9AB60C147B6}
+		{A7A9C943-A4F0-4183-B4EE-1AAE005BDF10} = {88AB2564-9033-4289-9101-BF26E56F7595}
 	EndGlobalSection
 	GlobalSection(ExtensibilityGlobals) = postSolution
 		SolutionGuid = {46B06AB8-117A-49FE-92EE-CBD00E067023}

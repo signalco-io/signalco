@@ -71,7 +71,7 @@ jobs:
         run: npm i --g vercel@latest
 
       - name: ⚙️ Pull Vercel Environment Information
-        run: vercel pull --yes --environment=${{ inputs.environment }} --token=${{ secrets.VERCEL_TOKEN }}
+        run: vercel pull --yes --environment=${{ inputs.environment }} ${{ inputs.name == 'app' && github.ref == 'refs/heads/next' && '--git-branch=next' || '' }} --token=${{ secrets.VERCEL_TOKEN }}
 
       - name: ⚒️ Build app
         run: vercel build ${{ inputs.preview == false && '--prod' }} --token=${{ secrets.VERCEL_TOKEN }}

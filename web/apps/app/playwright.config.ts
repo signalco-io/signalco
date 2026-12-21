@@ -4,8 +4,7 @@ import { devices } from '@playwright/test';
 import { dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-// Match the app's local Auth0 callback origin and the port used by pnpm start.
-const baseURL = 'http://localhost:3001';
+const baseURL = 'http://localhost:30010';
 
 const config: PlaywrightTestConfig = {
     retries: 2,
@@ -13,7 +12,7 @@ const config: PlaywrightTestConfig = {
     testDir: path.join(dirname(fileURLToPath(import.meta.url)), 'e2e'),
     outputDir: 'test-results/',
     webServer: {
-        command: 'pnpm start',
+        command: 'pnpm exec next start -p 30010',
         url: baseURL,
         timeout: 120 * 1000
     },

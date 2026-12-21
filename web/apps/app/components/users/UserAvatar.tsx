@@ -1,22 +1,10 @@
 import { Avatar } from '@signalco/ui-primitives/Avatar';
-import { User } from '@auth0/auth0-spa-js';
+import type { SessionUser } from '../../src/services/authSession';
 
-export default function UserAvatar({ user }: { user: User | undefined }) {
-    let userNameInitials = '';
-    if (user?.given_name && user?.family_name) {
-        userNameInitials = `${user.given_name[0]}${user.family_name[0]}`;
-    }
-
-    const userEmail = user?.email;
-    if (userNameInitials === '' && userEmail) {
-        userNameInitials = userEmail[0] ? userEmail[0] : 'S';
-    }
-
-    if (!user?.picture) {
-        return <Avatar>{userNameInitials}</Avatar>;
-    }
-
-    return (
-        <Avatar src={user?.picture ?? '#'} alt={userNameInitials} />
-    );
+export default function UserAvatar({ user }: { user: SessionUser }) {
+    const initials = (user.name?.trim() || user.email).split(/\s+/)
+        .slice(0, 2).map(part => part[0]).join('').toUpperCase();
+    return user.picture
+        ? <Avatar src={user.picture} alt={initials} />
+        : <Avatar>{initials}</Avatar>;
 }

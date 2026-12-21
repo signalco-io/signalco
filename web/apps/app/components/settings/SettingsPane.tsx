@@ -8,6 +8,7 @@ import { GeneralFormProvider } from '@signalco/ui-forms/GeneralFormProvider';
 import { FilterList } from '@signalco/ui/FilterList';
 import { useSearchParam } from '@signalco/hooks/useSearchParam';
 import { FormBuilderProvider } from '@enterwell/react-form-builder';
+import useLocale from '../../src/hooks/useLocale';
 import { settingsFormComponents } from './settingsFormComponents';
 import { UsageSettings as UsageSettings } from './pages/UsageSettings';
 import { TimeLocationSettings } from './pages/TimeLocationSettings';
@@ -17,7 +18,7 @@ import { GeneralSettings } from './pages/GeneralSettings';
 import { DeveloperSettings } from './pages/DeveloperSettings';
 import { AuthSettings as AuthSettings } from './pages/AuthSettings';
 
-const settingsCategories = [
+const categories = [
     { id: 'general', label: 'General', component: GeneralSettings },
     { id: 'lookAndFeel', label: 'Look and feel', component: LookAndFeelSettings },
     { id: 'profile', label: 'Profile', component: ProfileSettings },
@@ -28,6 +29,10 @@ const settingsCategories = [
 ];
 
 export function SettingsPane() {
+    const { t } = useLocale('App', 'Account');
+    const settingsCategories = categories.map(category => category.id === 'auth'
+        ? { ...category, label: t('SignInSettings') }
+        : category);
     const [selectedCategoryId, setSelectedCategoryId] = useSearchParam('category');
     const selectedCategory = settingsCategories.find(c => c.id === selectedCategoryId) ?? settingsCategories[0]!;
 

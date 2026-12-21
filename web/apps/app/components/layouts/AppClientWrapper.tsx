@@ -1,22 +1,22 @@
 'use client';
 
-import { PropsWithChildren } from 'react';
+import { PropsWithChildren, useEffect, useState } from 'react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import RealtimeService from '../../src/realtime/realtimeService';
 
-const queryClient = new QueryClient({
-    defaultOptions: {
-        queries: {
-            gcTime: 1000 * 60 * 60 * 24, // 24 hours,
-        },
-    },
-});
 export function AppClientWrapper({ children }: PropsWithChildren) {
-    RealtimeService.queryClient = queryClient;
+    // Each signed-in session owns its cache, including on a shared browser.
+    const [queryClient] = useState(() => new QueryClient({
+        defaultOptions: { queries: { gcTime: 1000 * 60 * 60 * 24 } },
+    }));
 
-    return (
-        <QueryClientProvider client={queryClient}>
-            {children}
-        </QueryClientProvider>
-    );
+    useEffect(() => {
+        RealtimeService.queryClient = queryClient;
+        return () => {
+            RealtimeService.queryClient = undefined;
+            queryClient.clear();
+        };
+    }, [queryClient]);
+
+    return <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>;
 }

@@ -1,9 +1,30 @@
 import { QueryClient } from '@tanstack/react-query';
 import { showNotification } from '@signalco/ui-notifications';
-import { HubConnectionBuilder, LogLevel } from '@microsoft/signalr';
+import { DefaultHttpClient, type HttpRequest, HubConnectionBuilder, LogLevel, NullLogger } from '@microsoft/signalr';
 import { getApiUrl } from '../services/HttpService';
 import { contactKey } from '../hooks/signalco/useContact';
 import { entityKey } from '../hooks/signalco/entity/useEntities';
+
+// SignalR follows a JSON redirect during negotiation. Require a separate hub
+// credential before letting the SDK leave the API origin.
+class SignalcoHubClient extends DefaultHttpClient {
+    override async send(request: HttpRequest) {
+        const response = await super.send(request);
+        if (request.url && new URL(request.url).pathname.endsWith('/negotiate') &&
+            response.statusCode === 200 && typeof response.content === 'string') {
+            const { url, accessToken } = JSON.parse(response.content) as { url?: string; accessToken?: string };
+            if (url) {
+                const hub = new URL(url);
+                if (hub.username || hub.password)
+                    throw new Error('SignalR does not accept URL credentials.');
+                if (hub.protocol !== 'https:' || !hub.hostname.endsWith('.service.signalr.net') ||
+                    hub.port || typeof accessToken !== 'string' || !accessToken)
+                    throw new Error('Unexpected SignalR destination.');
+            }
+        }
+        return response;
+    }
+}
 
 class SignalSignalRDeviceStateDto {
     entityId?: string;
@@ -39,7 +60,10 @@ class RealtimeService {
 
     connect(accessTokenFactory: () => Promise<string>) {
         const hub = new HubConnectionBuilder()
-            .withUrl(getApiUrl('/signalr/contacts'), { accessTokenFactory })
+            .withUrl(getApiUrl('/signalr/contacts'), {
+                accessTokenFactory,
+                httpClient: new SignalcoHubClient(NullLogger.instance)
+            })
             .configureLogging(LogLevel.Warning)
             .build();
 
