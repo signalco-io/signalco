@@ -5,26 +5,16 @@ export function getApiUrl(url?: string): string {
     return signalcoApiEndpoint() + (url ? trimStartChar(url, '/') : '');
 }
 
-let _tokenFactory: (() => Promise<string | undefined>) | undefined = undefined;
-export function setTokenFactory(factory: () => Promise<string | undefined>) {
-    _tokenFactory = factory;
-}
+let tokenFactory: (() => Promise<string>) | undefined;
 
-export function getTokenFactory() {
-    return _tokenFactory;
+export function setTokenFactory(factory: typeof tokenFactory) {
+    tokenFactory = factory;
 }
 
 export async function _getBearerTokenAsync() {
-    const tokenFactory = getTokenFactory();
-    if (tokenFactory) {
-        const token = await tokenFactory();
-        if (typeof token !== 'undefined') {
-            return `Bearer ${token}`;
-        }
-    }
-
-    console.warn('Token is undefined');
-    throw new Error('Login failed.');
+    if (!tokenFactory)
+        throw new Error('Sign in before making an API request.');
+    return `Bearer ${await tokenFactory()}`;
 }
 
 export async function requestAsync(

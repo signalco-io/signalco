@@ -16,7 +16,7 @@
         "postinstall": "node ./tools/post-install.js",
         "postbuild": "next-sitemap --config next-sitemap.config.cjs",
         "start": "next start -p 3001",
-        "test": "echo \"Info: no test specified\""
+        "test": "playwright test"
     },
     "dependencies": {
         "@auth0/auth0-react": "2.32.0",
@@ -52,7 +52,6 @@
         "compare-versions": "6.1.1",
         "d3": "7.9.2",
         "date-fns": "4.4.0",
-        "jose": "6.3.1",
         "monaco-editor": "0.58.0",
         "next": "16.5.3",
         "next-secure-headers": "2.2.0",

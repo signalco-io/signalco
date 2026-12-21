@@ -1,7 +1,7 @@
 import { QueryClient } from '@tanstack/react-query';
 import { showNotification } from '@signalco/ui-notifications';
-import { HubConnection, HubConnectionBuilder, LogLevel } from '@microsoft/signalr';
-import { getApiUrl, getTokenFactory } from '../services/HttpService';
+import { HubConnectionBuilder, LogLevel } from '@microsoft/signalr';
+import { getApiUrl } from '../services/HttpService';
 import { contactKey } from '../hooks/signalco/useContact';
 import { entityKey } from '../hooks/signalco/entity/useEntities';
 
@@ -14,7 +14,6 @@ class SignalSignalRDeviceStateDto {
 }
 
 class RealtimeService {
-    private contactsHub?: HubConnection;
     public queryClient?: QueryClient = undefined;
 
     constructor() {
@@ -38,60 +37,50 @@ class RealtimeService {
         }
     }
 
-    async startAsync() {
-        if (this.contactsHub != null) return;
-
-        console.debug('Configuring SignalR...');
-
-        this.contactsHub = new HubConnectionBuilder()
-            .withUrl(getApiUrl('/signalr/contacts'), {
-                accessTokenFactory: async () => {
-                    const factory = getTokenFactory();
-                    if (!factory) {
-                        throw Error('TokenFactory not present.');
-                    }
-
-                    const token = await factory();
-                    if (token === 'undefined' || typeof token === 'undefined') {
-                        throw Error('TokenFactory not present. Unable to authorize SignalR client.');
-                    }
-
-                    return token;
-                }
-            })
-            .configureLogging(LogLevel.Information)
+    connect(accessTokenFactory: () => Promise<string>) {
+        const hub = new HubConnectionBuilder()
+            .withUrl(getApiUrl('/signalr/contacts'), { accessTokenFactory })
+            .configureLogging(LogLevel.Warning)
             .build();
 
-        console.debug('Connecting to SignalR...');
+        let disposed = false;
+        let retry: ReturnType<typeof setTimeout> | undefined;
+        let delay = 1000;
 
-        try {
-            let reconnectDelay = 1000;
-            await this.contactsHub.start();
-            this.contactsHub.on('contact', this.HandleDeviceStateAsync);
-            this.contactsHub.onclose((err) => {
-                console.error(`SignalR connection closed. Reconnecting with delay ${reconnectDelay}ms...`);
-                console.debug('SignalR connection closes reason:', err);
-                setTimeout(() => {
-                    reconnectDelay *= 2;
-                    if (reconnectDelay > 60000) {
-                        showNotification('SignalR connection lost. Reconnecting...', 'warning');
-                        reconnectDelay = 60000;
-                    }
-                    this.contactsHub?.start();
-                }, reconnectDelay);
-            });
-            this.contactsHub.onreconnecting((err) => {
-                console.warn('Signalr reconnecting...');
-                console.debug('Signalr reconnection reason:', err);
-            });
-            this.contactsHub.onreconnected(() => {
-                console.log('Signalr reconnected');
-                showNotification('Real-time connection to cloud established.', 'success');
-            });
-        } catch (err) {
-            console.error('Error starting SignalR connection', err);
-            showNotification('Error starting real-time connection to cloud. Please refresh page to re-establish connection.', 'error');
+        function scheduleRetry() {
+            if (disposed || retry)
+                return;
+            if (delay === 1000)
+                showNotification('Real-time connection unavailable. Retrying…', 'warning');
+            retry = setTimeout(start, delay);
+            delay = Math.min(delay * 2, 60000);
         }
+
+        async function start() {
+            retry = undefined;
+            try {
+                await hub.start();
+                if (disposed)
+                    return;
+                console.debug('SignalR connected');
+                if (delay > 1000)
+                    showNotification('Real-time connection to cloud established.', 'success');
+                delay = 1000;
+            } catch {
+                scheduleRetry();
+            }
+        }
+
+        hub.on('contact', this.HandleDeviceStateAsync);
+        hub.onclose(scheduleRetry);
+        void start();
+
+        return () => {
+            disposed = true;
+            clearTimeout(retry);
+            hub.off('contact', this.HandleDeviceStateAsync);
+            void hub.stop().catch(() => console.warn('Unable to stop SignalR cleanly.'));
+        };
     }
 }
 

@@ -4,8 +4,8 @@ import { devices } from '@playwright/test';
 import { dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const PORT = process.env.PORT || 3001
-const baseURL = `http://127.0.0.1:${PORT}`
+// Match the app's local Auth0 callback origin and the port used by pnpm start.
+const baseURL = 'http://localhost:3001';
 
 const config: PlaywrightTestConfig = {
     retries: 2,
@@ -19,6 +19,7 @@ const config: PlaywrightTestConfig = {
     },
     use: {
         headless: true,
+        serviceWorkers: 'block',
         viewport: { width: 1280, height: 720 },
         baseURL,
         trace: 'retry-with-trace',
