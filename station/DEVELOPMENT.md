@@ -19,7 +19,7 @@ Actions status
 
 Requirements:
 
-- [.NET 9 SDK](https://dotnet.microsoft.com/)
+- [.NET 10 SDK](https://dotnet.microsoft.com/)
 
 Running station
 
