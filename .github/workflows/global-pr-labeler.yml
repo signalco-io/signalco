@@ -3,20 +3,38 @@
 name: "[Global] PR Labeler"
 
 on:
-  pull_request_target:
-    types: [opened, reopened, synchronize, edited]
+  # SPR runs on opened, reopened, synchronize and edited pull requests.
+  workflow_run:
+    workflows: ["[Global] SPR"]
+    types: [completed]
 
 jobs:
   labeler:
     name: "Label pull request"
+    if: github.event.workflow_run.event == 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
       contents: read
       pull-requests: write
     steps:
-      # Read configuration from the default branch through the API. Never check out
-      # PR code in this privileged workflow, so fork PRs can be labeled safely.
-      - uses: actions/labeler@b8dd2d9be0f68b860e7dae5dae7d772984eacd6d # v6.2.0
+      # Fork runs can have an empty pull_requests array. Resolve only open PRs
+      # matching this exact source repository and commit. Never run PR code.
+      - name: Find matching pull requests
+        id: prs
+        env:
+          GH_TOKEN: ${{ github.token }}
+          HEAD_REPO_ID: ${{ github.event.workflow_run.head_repository.id }}
+          HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+        shell: bash
+        run: |
+          numbers=$(gh api --paginate "repos/$GITHUB_REPOSITORY/pulls?state=open&per_page=100" |
+            jq -r '.[] | select((.head.repo.id | tostring) == env.HEAD_REPO_ID and .head.sha == env.HEAD_SHA) | .number')
+          if [[ -n "$numbers" ]]; then
+            printf 'numbers<<EOF\n%s\nEOF\n' "$numbers" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/labeler@bf12e9b00b37c5c0ca2b87b79b2daf7891dbda13 # v7.0.0
+        if: steps.prs.outputs.numbers != ''
         with:
+          pr-number: ${{ steps.prs.outputs.numbers }}
           sync-labels: true
