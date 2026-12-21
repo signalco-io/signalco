@@ -16,6 +16,7 @@
             "Settings": "Settings..."
         },
         "Nav": {
+            "Spaces": "Spaces",
             "Dashboards": "Dashboards",
             "Entities": "Entities",
             "Processes": "Processes",

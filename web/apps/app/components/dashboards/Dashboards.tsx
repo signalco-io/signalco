@@ -131,8 +131,8 @@ export function Dashboards() {
 
     const isLoading = Boolean(selectedId) && selectedDashboardIsLoading;
 
-    // Handle 404
-    if (!selectedDashboard && !selectedDashboardIsLoading) {
+    // An account with no dashboards needs the first-space prompt.
+    if (selectedId && !selectedDashboard && !selectedDashboardIsLoading && !selectedDashboardError) {
         return notFound();
     }
 
