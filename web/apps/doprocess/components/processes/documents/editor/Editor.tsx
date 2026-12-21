@@ -16,11 +16,10 @@ type EditorProps = {
 
 const customDarkTheme = {
     ...darkDefaultTheme,
-    colors: {
-        ...darkDefaultTheme.colors,
+    elements: {
         editor: {
-            text: 'var(--foreground)',
-            background: 'var(--background)',
+            color: 'hsl(var(--foreground))',
+            background: 'hsl(var(--background))',
         },
     }
 } satisfies Theme;
