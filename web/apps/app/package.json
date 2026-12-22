@@ -16,11 +16,11 @@
         "postinstall": "node ./tools/post-install.js",
         "postbuild": "next-sitemap --config next-sitemap.config.cjs",
         "start": "next start -p 3001",
-        "test": "echo \"Info: no test specified\""
+        "test": "tsx --test tests/*.test.ts && playwright test"
     },
     "dependencies": {
-        "@auth0/auth0-react": "2.32.0",
-        "@auth0/auth0-spa-js": "2.32.0",
+        "@azure/communication-email": "1.1.0",
+        "@azure/data-tables": "13.3.2",
         "@dnd-kit/core": "6.3.1",
         "@dnd-kit/modifiers": "9.0.0",
         "@dnd-kit/sortable": "10.0.0",
@@ -41,6 +41,8 @@
         "@signalco/ui-notifications": "workspace:*",
         "@signalco/ui-primitives": "workspace:*",
         "@signalco/ui-themes-minimal-app": "workspace:*",
+        "@simplewebauthn/browser": "13.3.0",
+        "@simplewebauthn/server": "13.3.3",
         "@tanstack/react-query": "5.108.9",
         "@tanstack/react-query-devtools": "5.108.9",
         "@vercel/analytics": "1.6.1",
@@ -64,6 +66,7 @@
         "react-dom": "19.3.1",
         "react-grid-layout": "1.5.4",
         "recharts": "3.11.3",
+        "server-only": "0.0.1",
         "sharp": "0.35.6",
         "suncalc": "1.9.0",
         "tailwindcss": "3.4.19",
@@ -91,6 +94,7 @@
         "postcss": "8.5.35",
         "sass": "1.109.0",
         "sass-loader": "16.0.8",
+        "tsx": "4.23.16",
         "typescript": "5.9.3"
     }
 }

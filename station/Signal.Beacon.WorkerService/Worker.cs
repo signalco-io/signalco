@@ -18,6 +18,8 @@ public class Worker : BackgroundService
     private readonly ISignalcoClientAuthFlow signalcoClientAuthFlow;
     private readonly IEntityService entityService;
     private readonly IConfigurationService configurationService;
+    private readonly StationRecovery recovery;
+    private readonly IHostApplicationLifetime lifetime;
     private readonly IWorkerServiceManager workerServiceManager;
     private readonly IStationStateManager stationStateManager;
     private readonly ILogger<Worker> logger;
@@ -26,6 +28,8 @@ public class Worker : BackgroundService
         ISignalcoClientAuthFlow signalcoClientAuthFlow,
         IEntityService entityService,
         IConfigurationService configurationService,
+        StationRecovery recovery,
+        IHostApplicationLifetime lifetime,
         IWorkerServiceManager workerServiceManager,
         IStationStateManager stationStateManager,
         ILogger<Worker> logger)
@@ -33,19 +37,11 @@ public class Worker : BackgroundService
         this.signalcoClientAuthFlow = signalcoClientAuthFlow ?? throw new ArgumentNullException(nameof(signalcoClientAuthFlow));
         this.entityService = entityService ?? throw new ArgumentNullException(nameof(entityService));
         this.configurationService = configurationService ?? throw new ArgumentNullException(nameof(configurationService));
+        this.recovery = recovery;
+        this.lifetime = lifetime;
         this.workerServiceManager = workerServiceManager ?? throw new ArgumentNullException(nameof(workerServiceManager));
         this.stationStateManager = stationStateManager;
         this.logger = logger ?? throw new ArgumentNullException(nameof(logger));
-    }
-
-    private async Task<StationConfiguration> LoadConfigurationAsync(
-        CancellationToken cancellationToken = default)
-    {
-        // Load from default location or fallback to old
-        var config = await this.configurationService.LoadAsync<StationConfiguration>("station.json", cancellationToken);;
-        return config.Id == null || config.Token == null
-            ? await this.configurationService.LoadAsync<StationConfiguration>("beacon.json", cancellationToken)
-            : config;
     }
 
     private async Task SaveConfigurationAsync(
@@ -58,8 +54,14 @@ public class Worker : BackgroundService
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
         // Load configuration
-        var config = await this.LoadConfigurationAsync(stoppingToken);
-        if (config.Token == null || config.Id == null)
+        var config = await StationConfiguration.LoadAsync(this.configurationService, this.recovery.Enabled, stoppingToken);
+        if (this.recovery.Enabled)
+        {
+            // Never register, persist credentials or fall back to another identity on recovery failure.
+            await this.recovery.AuthenticateAsync(config.Id, this.signalcoClientAuthFlow, stoppingToken);
+            this.logger.LogInformation("Station access verified. Replace the PAT before {Expiry}", this.recovery.Expires);
+        }
+        else if (config.Token == null || config.Id == null)
         {
             this.logger.LogInformation("Station not registered. Started registration...");
                 
@@ -103,7 +105,8 @@ public class Worker : BackgroundService
 
         this.logger.LogInformation("Visit entity at {Url}", $"https://app.signalco.io/entities/{config.Id}");
 
-        this.signalcoClientAuthFlow.OnTokenRefreshed += this.SignalcoClientAuthFlowOnOnTokenRefreshed;
+        if (!this.recovery.Enabled)
+            this.signalcoClientAuthFlow.OnTokenRefreshed += this.SignalcoClientAuthFlowOnOnTokenRefreshed;
 
         // Start state reporting
         await this.stationStateManager.BeginMonitoringStateAsync(stoppingToken);
@@ -112,9 +115,23 @@ public class Worker : BackgroundService
         await this.workerServiceManager.StartAllInternalWorkerServicesAsync(stoppingToken);
         await this.workerServiceManager.StartAllWorkerServicesAsync(stoppingToken);
 
-        // Wait for cancellation token
+        // Stop active channels and existing hub connections when the PAT expires.
         while (!stoppingToken.IsCancellationRequested)
-            await Task.WhenAny(Task.Delay(-1, stoppingToken));
+        {
+            var delay = Timeout.InfiniteTimeSpan;
+            if (this.recovery.Expires is { } expires)
+            {
+                var remaining = expires - DateTime.UtcNow;
+                if (remaining <= TimeSpan.Zero)
+                {
+                    this.logger.LogError("Station PAT expired. Replace SIGNALCO_STATION_PAT and restart.");
+                    this.lifetime.StopApplication();
+                    break;
+                }
+                delay = remaining < TimeSpan.FromDays(1) ? remaining : TimeSpan.FromDays(1);
+            }
+            await Task.WhenAny(Task.Delay(delay, stoppingToken));
+        }
 
         // Stop services
         await this.workerServiceManager.StopAllWorkerServicesAsync();
@@ -125,7 +142,7 @@ public class Worker : BackgroundService
     {
         try
         {
-            var config = await this.LoadConfigurationAsync();
+            var config = await StationConfiguration.LoadAsync(this.configurationService, false, CancellationToken.None);
             config.Token = e;
             await this.SaveConfigurationAsync(config);
         }

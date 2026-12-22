@@ -52,7 +52,7 @@ public class FileSystemConfigurationService : IConfigurationService
             this.fileCache[path] = config;
         }
 
-        this.logger.LogDebug("Saving configuration {Path}: {ConfigJson}", path, configJson);
+        this.logger.LogDebug("Saved configuration {Path}", path);
     }
 
     private Task<T> LoadFromFileSystemAsync<T>(string path)
@@ -73,8 +73,7 @@ public class FileSystemConfigurationService : IConfigurationService
                     this.deserializationSettings) ?? new T();
                 this.fileCache.Add(path, config);
 
-                this.logger.LogDebug("Loaded configuration from path: {AbsolutePath}: {ConfigurationJson}", absolutePath,
-                    config);
+                this.logger.LogDebug("Loaded configuration from {AbsolutePath}", absolutePath);
                 return Task.FromResult<T>((T)config);
             }
         }

@@ -1,12 +1,12 @@
 'use client';
 
-import { Typography } from '@signalco/ui-primitives/Typography';
-import { TypographyEditable, TypographyEditableProps } from '@signalco/ui/TypographyEditable';
+import { Typography, type TypographyProps } from '@signalco/ui-primitives/Typography';
 import { Loadable } from '@signalco/ui/Loadable';
+import { RenameTitle } from '../../shared/RenameTitle';
 import { useDocumentUpdate } from '../../../src/hooks/useDocumentUpdate';
 import { useDocument } from '../../../src/hooks/useDocument';
 
-export type TypographyDocumentNameProps = Omit<TypographyEditableProps, 'children' | 'onChange'> & {
+export type TypographyDocumentNameProps = Omit<TypographyProps, 'children' | 'id'> & {
     id: string | undefined;
     placeholderHeight?: number;
     placeholderWidth?: number;
@@ -16,16 +16,8 @@ export type TypographyDocumentNameProps = Omit<TypographyEditableProps, 'childre
 export function TypographyDocumentName({ id, placeholderWidth, placeholderHeight, editable, ...rest }: TypographyDocumentNameProps) {
     const { data: document, isLoading, error } = useDocument(id);
 
-    const processUpdate = useDocumentUpdate();
-    const handleDocumentRename = async (name: string) => {
-        if (!id) return;
-
-        await processUpdate.mutateAsync({
-            id,
-            name
-        });
-    }
-    const documentNameMutatedOrDefault = (processUpdate.variables?.name ?? document?.name) ?? '';
+    const update = useDocumentUpdate();
+    const name = document?.name ?? '';
 
     if (document === null && !isLoading) {
         return (
@@ -41,9 +33,17 @@ export function TypographyDocumentName({ id, placeholderWidth, placeholderHeight
             error={error}
             width={placeholderWidth}
             height={placeholderHeight}>
-            {editable ? (
-                <TypographyEditable title={documentNameMutatedOrDefault} onChange={handleDocumentRename} {...rest}>{documentNameMutatedOrDefault}</TypographyEditable>
-            ) : (<Typography title={documentNameMutatedOrDefault} {...rest}>{documentNameMutatedOrDefault}</Typography>)}
+            {editable && id && document ? (
+                <RenameTitle
+                    key={id}
+                    label="Document name"
+                    title={name}
+                    value={name}
+                    onSave={name => update.mutateAsync({ id, name })}
+                    {...rest} />
+            ) : (
+                <Typography title={name} {...rest}>{name}</Typography>
+            )}
         </Loadable>
     );
 }

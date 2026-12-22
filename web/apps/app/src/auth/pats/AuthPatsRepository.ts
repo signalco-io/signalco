@@ -5,6 +5,7 @@ import { paths } from '../../api/signalco/schema'; // generated from openapi-typ
 async function signalcoApiClient() {
     return createClient<paths>({
         baseUrl: getApiUrl(),
+        redirect: 'error',
         headers: { Authorization: await _getBearerTokenAsync() },
     });
 }

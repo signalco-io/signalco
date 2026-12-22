@@ -1,23 +1,20 @@
 'use client';
 
-import { useEffect } from 'react';
-import { Stack } from '@signalco/ui-primitives/Stack';
-import { Loadable } from '@signalco/ui/Loadable';
-import { useAuth0 } from '@auth0/auth0-react';
+import { useEffect, useState } from 'react';
+import { SessionStatus } from '../../components/Login';
+import { authPost } from '../../src/services/authSession';
+import { KnownPages } from '../../src/knownPages';
 
 export default function AppLogoutPage() {
-    const { logout } = useAuth0();
-
+    const [failed, setFailed] = useState(false);
     useEffect(() => {
-        logout();
-    }, [logout])
+        const timer = setTimeout(() => {
+            void authPost('logout').then(() => {
+                window.location.replace(KnownPages.Root);
+            }).catch(() => setFailed(true));
+        }, 0);
+        return () => clearTimeout(timer);
+    }, []);
 
-    return (
-        <div className="p-10">
-            <Stack spacing={2} alignItems="center" justifyContent="center">
-                <Loadable isLoading loadingLabel="Logging you out..."></Loadable>
-                <div>Logging you out...</div>
-            </Stack>
-        </div>
-    );
+    return <SessionStatus state={failed ? 'logoutFailed' : 'logout'} onRetry={() => window.location.reload()} />;
 }

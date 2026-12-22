@@ -1,6 +1,5 @@
-import { useMemo } from 'react';
+import { useMemo, useSyncExternalStore } from 'react';
 import { ObjectDictAny } from '@signalco/js';
-import { useIsServer } from '@signalco/hooks/useIsServer';
 import UserSettingsProvider from '../services/UserSettingsProvider';
 import hr from '../../locales/hr.json';
 import en from '../../locales/en.json';
@@ -35,9 +34,20 @@ function formatString(text: string, data?: object) {
 
 export const availableLocales = ['hr', 'en'];
 
-export function localizer(...namespace: string[]): LocalizeFunc {
-    const userLocale = UserSettingsProvider.value('locale', 'en');
+function currentLocale() {
+    return UserSettingsProvider.value<string>('locale', 'en') === 'hr' ? 'hr' : 'en';
+}
 
+function subscribeLocale(listener: () => void) {
+    window.addEventListener('storage', listener);
+    return () => window.removeEventListener('storage', listener);
+}
+
+export function localizer(...namespace: string[]): LocalizeFunc {
+    return createLocalizer(currentLocale(), namespace);
+}
+
+function createLocalizer(userLocale: string, namespace: string[]): LocalizeFunc {
     const namespaceKeys = resolvePathSplit(userLocale === 'en' ? en : hr, namespace);
 
     return (key: string, data?: object) => {
@@ -57,9 +67,9 @@ export function useLocaleHelpers() {
     return useLocale('Helpers');
 }
 
-export default function useLocale(...namespace: string[]): { t: LocalizeFunc } {
-    const t = useMemo(() => localizer(...namespace), [...namespace]);
-    const isServer = useIsServer();
-
-    return { t: !isServer ? t : () => '' };
+export default function useLocale(...namespace: string[]): { t: LocalizeFunc; locale: string } {
+    // The browser's first render must match the server before reading its locale preference.
+    const locale = useSyncExternalStore(subscribeLocale, currentLocale, () => 'en');
+    const t = useMemo(() => createLocalizer(locale, namespace), [locale, ...namespace]);
+    return { t, locale };
 }

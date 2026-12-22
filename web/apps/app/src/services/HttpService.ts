@@ -5,26 +5,16 @@ export function getApiUrl(url?: string): string {
     return signalcoApiEndpoint() + (url ? trimStartChar(url, '/') : '');
 }
 
-let _tokenFactory: (() => Promise<string | undefined>) | undefined = undefined;
-export function setTokenFactory(factory: () => Promise<string | undefined>) {
-    _tokenFactory = factory;
-}
+let tokenFactory: (() => Promise<string>) | undefined;
 
-export function getTokenFactory() {
-    return _tokenFactory;
+export function setTokenFactory(factory: typeof tokenFactory) {
+    tokenFactory = factory;
 }
 
 export async function _getBearerTokenAsync() {
-    const tokenFactory = getTokenFactory();
-    if (tokenFactory) {
-        const token = await tokenFactory();
-        if (typeof token !== 'undefined') {
-            return `Bearer ${token}`;
-        }
-    }
-
-    console.warn('Token is undefined');
-    throw new Error('Login failed.');
+    if (!tokenFactory)
+        throw new Error('Sign in before making an API request.');
+    return `Bearer ${await tokenFactory()}`;
 }
 
 export async function requestAsync(
@@ -46,14 +36,17 @@ export async function requestAsync(
     data?: unknown,
     headers?: Record<string, string>
 ) {
+    const urlResolved = new URL(isAbsoluteUrl(url) ? url : getApiUrl(url));
+    if (urlResolved.origin !== new URL(signalcoApiEndpoint()).origin)
+        throw new Error('Unexpected API origin.');
     const token = await _getBearerTokenAsync();
     try {
-        const urlResolved = new URL(isAbsoluteUrl(url) ? url : getApiUrl(url));
         if (method === 'get' && data != null) {
             urlResolved.search = new URLSearchParams(data as (string | Record<string, string> | string[][] | URLSearchParams)).toString();
         }
         const response = await fetch(urlResolved, {
             method: method,
+            redirect: 'error',
             body: method !== 'get' ? JSON.stringify(data) : undefined,
             headers: {
                 Accept: 'application/json',

@@ -4,8 +4,7 @@ import { devices } from '@playwright/test';
 import { dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const PORT = process.env.PORT || 3001
-const baseURL = `http://127.0.0.1:${PORT}`
+const baseURL = 'http://localhost:30010';
 
 const config: PlaywrightTestConfig = {
     retries: 2,
@@ -13,12 +12,13 @@ const config: PlaywrightTestConfig = {
     testDir: path.join(dirname(fileURLToPath(import.meta.url)), 'e2e'),
     outputDir: 'test-results/',
     webServer: {
-        command: 'pnpm start',
+        command: 'pnpm exec next start -p 30010',
         url: baseURL,
         timeout: 120 * 1000
     },
     use: {
         headless: true,
+        serviceWorkers: 'block',
         viewport: { width: 1280, height: 720 },
         baseURL,
         trace: 'retry-with-trace',

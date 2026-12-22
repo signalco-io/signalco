@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useMemo, useState } from 'react';
+import { showNotification } from '@signalco/ui-notifications';
 import dynamic from 'next/dynamic';
 import { List } from '@signalco/ui-primitives/List';
 import { QueryListSkeleton, QueryListItemCreate } from '@signalco/ui/QueryList';
@@ -65,7 +66,7 @@ export function TaskList({ processId, runId, editable }: TaskListProps) {
         return taskListItems.map(tdi => tdi.taskDefinition.id.toString());
     }, [taskListItems]);
 
-    const handleDragEnd = async ({ active, over }: DragEndEvent) => {
+    const handleDragEnd = ({ active, over }: DragEndEvent) => {
         if (!over) return;
 
         const overIndex = orderedItems.indexOf(over.id.toString());
@@ -91,10 +92,12 @@ export function TaskList({ processId, runId, editable }: TaskListProps) {
 
         console.log('newOrder', newOrder);
 
-        await taskDefinitionUpdate.mutateAsync({
+        taskDefinitionUpdate.mutate({
             processId,
             taskDefinitionId: activeTaskDefinition.taskDefinition.id,
             order: newOrder
+        }, {
+            onError: () => showNotification('Failed to reorder task', 'error')
         });
     };
 

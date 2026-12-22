@@ -4,9 +4,11 @@ import { PropsWithChildren, useEffect } from 'react';
 import { Loadable } from '@signalco/ui/Loadable';
 import { useSearchParam } from '@signalco/hooks/useSearchParam';
 import useDashboards from '../../src/hooks/dashboards/useDashboards';
+import useLocale from '../../src/hooks/useLocale';
 import { DashboardSkeleton } from '../../components/dashboards/DashboardSkeleton';
 
 export function DashboardsDefaultRedirect({ children }: PropsWithChildren) {
+    const { t } = useLocale('App', 'Dashboards');
     const [selectedId, setDashboardId] = useSearchParam('dashboard');
 
     const { data: dashboards, isLoading: dashboardsIsLoading, error } = useDashboards();
@@ -22,6 +24,7 @@ export function DashboardsDefaultRedirect({ children }: PropsWithChildren) {
     return (
         <Loadable
             isLoading={isLoading}
+            error={!selectedId && error ? t('DashboardsLoadingError') : undefined}
             placeholder={<DashboardSkeleton />}
             loadingLabel="Loading dashboards...">
             {children}

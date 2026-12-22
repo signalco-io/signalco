@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { showNotification } from '@signalco/ui-notifications';
 import { Typography } from '@signalco/ui-primitives/Typography';
 import { Stack } from '@signalco/ui-primitives/Stack';
 import { Skeleton } from '@signalco/ui-primitives/Skeleton';
@@ -41,10 +42,12 @@ export function ProcessDetailsHeader({
 
     const isPublic = process && process.sharedWithUsers.includes('public');
     const processUpdate = useProcessUpdate();
-    const handleShare = async (shareableEntity: ShareableEntity) => {
-        await processUpdate.mutateAsync({
+    const handleShare = (shareableEntity: ShareableEntity) => {
+        processUpdate.mutate({
             processId,
             sharedWithUsers: shareableEntity.sharedWithUsers
+        }, {
+            onError: () => showNotification('Failed to change process sharing', 'error')
         });
     };
 

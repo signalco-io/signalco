@@ -21,6 +21,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\Signal.Beacon.Application\Signal.Beacon.Application.csproj" />
     <ProjectReference Include="..\Signal.Beacon.Core\Signal.Beacon.Core.csproj" />
   </ItemGroup>
 

@@ -1,5 +1,6 @@
 'use client';
 
+import { useState } from 'react';
 import { Typography } from '@signalco/ui-primitives/Typography';
 import { Row } from '@signalco/ui-primitives/Row';
 import { ListItem } from '@signalco/ui-primitives/ListItem';
@@ -7,11 +8,11 @@ import { IconButton } from '@signalco/ui-primitives/IconButton';
 import { cx } from '@signalco/ui-primitives/cx';
 import { Checkbox } from '@signalco/ui-primitives/Checkbox';
 import { Delete, Drag } from '@signalco/ui-icons';
-import { TypographyEditable } from '@signalco/ui/TypographyEditable';
 import { useSearchParam } from '@signalco/hooks/useSearchParam';
 import { CSS } from '@dnd-kit/utilities';
 import { useSortable } from '@dnd-kit/sortable';
-import { useProcessTaskDefinitionUpdate } from '../../../src/hooks/useProcessTaskDefinitionUpdate';
+import { RenameInput } from '../../shared/RenameTitle';
+import { useTaskRename } from '../../../src/hooks/useProcessTaskDefinitionUpdate';
 import { useProcessRunTaskUpsert } from '../../../src/hooks/useProcessRunTaskUpsert';
 import { ProcessRunTaskDto, ProcessTaskDefinitionDto } from '../../../app/api/dtos/dtos';
 import { TaskDeleteModal } from './TaskDeleteModal';
@@ -42,16 +43,9 @@ export function TaskListItem({ selected, taskDefinition, runId, task, taskIndex,
 
     const [, setSelectedTaskId] = useSearchParam('task');
     const taskCreate = useProcessRunTaskUpsert();
-    const taskDefinitionUpdate = useProcessTaskDefinitionUpdate();
-
-    const handleTextChange = async (text: string) => {
-        await taskDefinitionUpdate.mutateAsync({
-            processId: taskDefinition.processId?.toString(),
-            taskDefinitionId: taskDefinition.id?.toString(),
-            text
-        });
-    }
-    const textMutatedOrOriginal = taskDefinitionUpdate.variables?.text ?? taskDefinition?.text;
+    const [editing, setEditing] = useState(false);
+    const { rename, saving } = useTaskRename(taskDefinition.processId, taskDefinition.id);
+    const canRename = editable && !runId && !saving;
 
     const isComplated = task?.state === 'completed';
     const handleCheckedChange = async (checked: boolean | 'indeterminate') => {
@@ -64,6 +58,21 @@ export function TaskListItem({ selected, taskDefinition, runId, task, taskIndex,
             state: checked ? 'completed' : 'new',
         })
     };
+
+    // ListItem renders a button. Keep the input and retry controls outside it.
+    if (editing && editable && !runId) {
+        return (
+            <div ref={setNodeRef} style={style} className="px-3 py-2">
+                <RenameInput
+                    label="Task name"
+                    disabled={saving}
+                    level="body1"
+                    value={taskDefinition.text}
+                    onSave={rename}
+                    onClose={() => setEditing(false)} />
+            </div>
+        );
+    }
 
     // TODO: Preload item details on hover (to avoid skeletons)
 
@@ -121,18 +130,14 @@ export function TaskListItem({ selected, taskDefinition, runId, task, taskIndex,
             )}
             nodeId={taskDefinition.id.toString()}
             onSelected={setSelectedTaskId}
-            label={(!runId && editable) ? (
-                <TypographyEditable
+            label={(
+                <Typography
                     level="body1"
-                    className={cx('w-full outline-none')}
-                    onChange={handleTextChange}
-                    placeholder="No description"
-                    hideEditIcon
-                    multiple>
-                    {textMutatedOrOriginal}
-                </TypographyEditable>
-            ) : (
-                <Typography level="body1" secondary={!textMutatedOrOriginal}>{textMutatedOrOriginal ?? 'No description'}</Typography>
+                    secondary={!taskDefinition.text}
+                    className={cx(canRename && 'w-full cursor-text')}
+                    onClick={canRename ? () => setEditing(true) : undefined}>
+                    {taskDefinition.text || 'No description'}
+                </Typography>
             )}
         />
     );
