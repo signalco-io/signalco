@@ -1,9 +1,11 @@
 import { expect, test, type Page, type Route } from '@playwright/test';
+import type { DashboardConfiguration } from '../src/dashboards/DashboardsRepository';
 
 const apiOrigin = 'https://api.signalco.dev';
 const hubOrigin = 'https://fixture.service.signalr.net';
 const negotiatePath = '/api/signalr/contacts/negotiate';
-const dashboard = { id: 'test-space', alias: 'Test space', type: 2, contacts: [] };
+const configurationContact = (valueSerialized: string) => ({ channelName: 'config', contactName: 'configuration', valueSerialized });
+const dashboard = { id: 'test-space', alias: 'Test space', type: 2, contacts: [] as ReturnType<typeof configurationContact>[] };
 const user = { sub: 'test-user', email: 'user@example.test', name: 'Test User' };
 const code = '01234567';
 const challenge = Buffer.from('local-only-browser-test-challenge').toString('base64url');
@@ -25,11 +27,21 @@ const googleScript = `
     } } };
 `;
 
+type LoginOptions = {
+    failFirstNegotiation?: boolean;
+    firstConfigurationFailure?: 'unavailable' | 'ignored';
+    googleEnabled?: boolean;
+    path?: string;
+    space?: typeof dashboard;
+};
+
 async function beginLogin(page: Page, baseURL: string, {
-    failFirstNegotiation = false, googleEnabled = false, path = '/spaces', space = dashboard
-} = {}) {
+    failFirstNegotiation = false, firstConfigurationFailure, googleEnabled = false, path = '/spaces', space = { ...dashboard }
+}: LoginOptions = {}) {
     const calls: string[] = [];
     const authCalls: string[] = [];
+    const aliasWrites: unknown[] = [];
+    const configurationWrites: DashboardConfiguration[] = [];
     const errors: string[] = [];
     const headers = { 'Access-Control-Allow-Origin': baseURL, 'Access-Control-Allow-Credentials': 'true' };
     let pendingSession: Route | undefined;
@@ -157,6 +169,20 @@ async function beginLogin(page: Page, baseURL: string, {
             }
             if (pathname === '/api/auth/pats')
                 return route.fulfill({ headers, json: [] });
+            if (pathname === '/api/entity' && request.method() === 'POST') {
+                const data = request.postDataJSON();
+                aliasWrites.push(data);
+                space.alias = data.alias;
+                return route.fulfill({ headers, json: { id: space.id } });
+            }
+            if (pathname === `/api/entity/${space.id}/contacts/config/configuration` && request.method() === 'PUT') {
+                const { valueSerialized } = request.postDataJSON();
+                configurationWrites.push(JSON.parse(valueSerialized) as DashboardConfiguration);
+                if (firstConfigurationFailure && configurationWrites.length === 1)
+                    return route.fulfill({ headers, status: firstConfigurationFailure === 'ignored' ? 200 : 503, body: '' });
+                space.contacts = [configurationContact(valueSerialized)];
+                return route.fulfill({ headers, status: 200, body: '' });
+            }
             return route.fulfill({ headers, json: pathname === '/api/entities' ? [space] : space });
         }
         if (origin === hubOrigin && pathname === '/client/negotiate') {
@@ -185,7 +211,7 @@ async function beginLogin(page: Page, baseURL: string, {
     await expect(page.getByRole('heading', { name: 'Sign in to Signalco' })).toBeVisible();
     expectNoConnection();
     return {
-        expectNoConnection, calls, authCalls, errors,
+        expectNoConnection, calls, authCalls, errors, aliasWrites, configurationWrites,
         connected: () => connected, handshakes: () => handshakes,
         switchAccount: () => { activeUser = { ...user, sub: 'different-user' }; }
     };
@@ -256,6 +282,126 @@ test('a failed dashboard rename preserves the draft and retries once', async ({ 
     await expect(page.getByRole('button', { name: draft })).toBeVisible();
     const payload = { id: space.id, type: space.type, alias: draft };
     expect(writes.map(route => route.request().postDataJSON())).toEqual([payload, payload]);
+    expect(login.configurationWrites).toEqual([]);
+    expect(login.errors).toEqual([]);
+});
+
+test('dashboard background retries without renaming twice and clears without losing widgets', async ({ page, baseURL }) => {
+    const path = '/spaces?dashboard=test-space&settings=true';
+    const widgets = [{ id: 'shopping', type: 'checklist', order: 0, config: { label: 'Groceries', columns: 3, rows: 3 } }];
+    const space = { ...dashboard, contacts: [configurationContact(JSON.stringify({ background: 'blue', widgets }))] };
+    const login = await beginLogin(page, baseURL!, { path, space, firstConfigurationFailure: 'unavailable' });
+    await submitEmail(page, code);
+
+    const dialog = page.getByRole('dialog');
+    const field = dialog.getByRole('textbox', { name: 'Name' });
+    const save = dialog.getByRole('button', { name: 'Save changes' });
+    const purple = dialog.getByRole('button', { name: 'Purple', exact: true });
+    const clear = dialog.getByRole('button', { name: 'No background' });
+    await expect(dialog.getByRole('button', { name: 'Blue', exact: true })).toHaveAttribute('aria-pressed', 'true');
+    await field.fill('Kitchen');
+    await purple.click();
+    await save.click();
+    await expect(dialog.getByRole('alert')).toBeVisible();
+    await expect(field).toHaveValue('Kitchen');
+    await expect(purple).toHaveAttribute('aria-pressed', 'true');
+    const updated = { background: 'purple', widgets };
+    expect(login.configurationWrites).toEqual([updated]);
+    await dialog.getByRole('button', { name: 'Try again' }).click();
+    await expect(dialog).toBeHidden();
+    await expect(page.getByRole('heading', { name: 'Groceries' })).toBeVisible();
+    expect(login.configurationWrites).toEqual([updated, updated]);
+
+    await page.goto(path);
+    await expect(field).toHaveValue('Kitchen');
+    await expect(purple).toHaveAttribute('aria-pressed', 'true');
+    await clear.click();
+    await save.click();
+    await expect(dialog).toBeHidden();
+    await page.goto(path);
+    await expect(clear).toHaveAttribute('aria-pressed', 'true');
+    expect(login.configurationWrites).toEqual([updated, updated, { widgets }]);
+    expect(login.aliasWrites).toEqual([{ id: space.id, type: space.type, alias: 'Kitchen' }]);
+    expect(login.errors).toEqual([]);
+});
+
+test('dashboard widgets keep configuration, order and identity across retries, reloads and removal', async ({ page, baseURL }) => {
+    const space = { ...dashboard, contacts: [configurationContact(JSON.stringify({ background: 'blue', widgets: [] }))] };
+    const login = await beginLogin(page, baseURL!, { space, firstConfigurationFailure: 'ignored' });
+    await submitEmail(page, code);
+
+    const dialog = page.getByRole('dialog');
+    const options = page.getByRole('button', { name: 'Widget options', exact: true });
+    const save = page.getByRole('button', { name: 'Save', exact: true });
+    for (const name of ['Checklist', 'Time']) {
+        await page.getByRole('button', { name: 'Add widget' }).click();
+        await dialog.getByPlaceholder('Search...').fill(name);
+        await dialog.getByRole('button', { name: 'Add to dashboard' }).click();
+        await expect(dialog).toBeHidden();
+    }
+    await expect(options).toHaveCount(2);
+    await options.first().click();
+    await page.getByRole('menuitem', { name: 'Configure' }).click();
+    await dialog.getByRole('textbox', { name: 'Label' }).fill('Weekend tasks');
+    await dialog.getByRole('spinbutton', { name: 'Width' }).fill('2');
+    await dialog.getByRole('spinbutton', { name: 'Height' }).fill('3');
+    await dialog.getByRole('button', { name: 'Save changes' }).click();
+    const title = page.getByRole('heading', { name: 'Weekend tasks' });
+    await expect(title).toBeVisible();
+    const item = page.getByPlaceholder('Add an item');
+    await item.fill('Buy tea');
+    await item.press('Enter');
+    await expect(page.getByText('Buy tea')).toBeVisible();
+
+    const cards = page.locator('[aria-roledescription="sortable"]');
+    await expect(cards).toHaveCount(2);
+    await expect(cards.first()).toHaveCSS('grid-row-start', 'span 3');
+    await title.hover({ position: { x: 4, y: 4 } });
+    const target = await cards.last().boundingBox();
+    await page.mouse.down();
+    await expect(cards.first()).toHaveAttribute('aria-pressed', 'true');
+    await page.mouse.move(target!.x + target!.width / 2, target!.y + target!.height / 2, { steps: 10 });
+    await page.mouse.up();
+    await expect(cards.last()).toContainText('Weekend tasks');
+
+    // dnd-kit suppresses document clicks for 50 ms after a drop.
+    await save.click({ delay: 100 });
+    const retry = page.getByRole('button', { name: 'Try again' });
+    await expect(retry).toBeVisible();
+    await expect(cards.last()).toContainText('Weekend tasks');
+    await retry.click();
+    await expect(page).not.toHaveURL(/editing=true/);
+    await expect(options).toHaveCount(0);
+    const [attempt, saved] = login.configurationWrites;
+    expect(saved).toEqual(attempt);
+    expect(saved).toMatchObject({
+        background: 'blue',
+        widgets: [
+            { type: 'time', order: 0, id: expect.any(String) },
+            { type: 'checklist', order: 1, id: expect.any(String), config: { label: 'Weekend tasks' } }
+        ]
+    });
+    const [clock, checklist] = saved!.widgets;
+    expect(clock!.id).not.toBe(checklist!.id);
+
+    await page.reload();
+    await expect(title).toBeVisible();
+    await page.getByRole('button', { name: space.alias, exact: true }).click();
+    await page.getByRole('button', { name: 'Edit widgets' }).click();
+    await expect(cards.last()).toContainText('Weekend tasks');
+    await expect(cards.last()).toHaveCSS('grid-row-start', 'span 3');
+    await options.first().click();
+    await page.getByRole('menuitem', { name: 'Remove' }).click();
+    await expect(options).toHaveCount(1);
+    await save.click();
+    await expect(page).not.toHaveURL(/editing=true/);
+    await expect(options).toHaveCount(0);
+    expect(login.configurationWrites).toEqual([attempt, saved, { background: 'blue', widgets: [{ ...checklist, order: 0 }] }]);
+    await page.reload();
+    await expect(title).toBeVisible();
+    await expect(page.getByText('Buy tea')).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Configure widget' })).toHaveCount(0);
+    expect(login.aliasWrites).toEqual([]);
     expect(login.errors).toEqual([]);
 });
 

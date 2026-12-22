@@ -15,7 +15,8 @@ import ShareEntityChip from '../entity/ShareEntityChip';
 import useLocale from '../../src/hooks/useLocale';
 import useSaveDashboard from '../../src/hooks/dashboards/useSaveDashboard';
 import useDashboards from '../../src/hooks/dashboards/useDashboards';
-import { Dashboard, dashboardsGetFavorites, dashboardsGetOrder, dashboardsSetFavorite, dashboardsSetOrder } from '../../src/dashboards/DashboardsRepository';
+import type IEntityDetails from '../../src/entity/IEntityDetails';
+import { dashboardsGetFavorites, dashboardsGetOrder, dashboardsSetFavorite, dashboardsSetOrder } from '../../src/dashboards/DashboardsRepository';
 
 interface IDashboardSelectorMenuProps {
     selectedId: string | undefined,
@@ -25,7 +26,7 @@ interface IDashboardSelectorMenuProps {
 }
 
 interface IDashboardSortableItemProps {
-    dashboard: Dashboard;
+    dashboard: IEntityDetails;
     selectedId: string | undefined;
     onSelection: (id: string) => void;
     onFavorite: (id: string) => void;
@@ -84,7 +85,7 @@ function DashboardSelectorMenu(props: IDashboardSelectorMenuProps) {
     const saveDashboard = useSaveDashboard();
 
     const incopleteOrderedDashboardIds = dashboardsGetOrder();
-    const orderedDashboards = dashboards?.sort((a, b) => {
+    const orderedDashboards = dashboards?.slice().sort((a, b) => {
         const aIndex = incopleteOrderedDashboardIds.indexOf(a.id);
         const bIndex = incopleteOrderedDashboardIds.indexOf(b.id);
         return aIndex - bIndex;

@@ -20,7 +20,6 @@ export type widgetType = 'unknown' | 'button' | 'state' | 'vacuum' | 'shades' | 
 
 export interface WidgetProps extends WidgetSpecifigProps {
     type: widgetType,
-    onResize?: (rows: number, columns: number) => void,
     setConfig: (config: Record<string, unknown>) => void,
     onRemove: () => void
 }
