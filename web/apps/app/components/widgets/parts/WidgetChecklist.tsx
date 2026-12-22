@@ -1,5 +1,5 @@
 import { v4 as uuidv4 } from 'uuid';
-import React, { useCallback, useState } from 'react';
+import React, { useState } from 'react';
 import { Typography } from '@signalco/ui-primitives/Typography';
 import { Stack } from '@signalco/ui-primitives/Stack';
 import { Row } from '@signalco/ui-primitives/Row';
@@ -64,44 +64,39 @@ function WidgetChecklist(props: WidgetSharedProps<ConfigProps>) {
     const { id, config } = props;
     const placeholders = useLocalePlaceholders();
     const { t } = useLocale('App', 'Widgets', 'WidgetChecklist');
-    const [items] = useState(LocalStorageService.getItemOrDefault<IChecklistItem[]>(`checklist-${id}`, []));
+    const storageKey = `checklist-${id}`;
+    const [items, setItems] = useState(() => LocalStorageService.getItemOrDefault<IChecklistItem[]>(storageKey, []));
     const [newItemText, setNewItemText] = useState('');
-    const [isInputFocusedOrFilled, setIsInputFocusedOrFilled] = useState(false);
 
     const removeOnDoneDelay = 500;
     const label = config?.label ?? t('Checklist');
     const removeOnDone = config?.removeOnDone ?? true;
 
-    const saveItems = useCallback((items: IChecklistItem[]) => {
-        LocalStorageService.setItem<IChecklistItem[]>(`checklist-${id}`, items);
-    }, [id]);
+    const saveItems = (updated: IChecklistItem[]) => {
+        setItems(updated);
+        LocalStorageService.setItem(storageKey, updated);
+    };
 
-    const handleNewItem = () => {
-        if (newItemText.trim().length <= 0)
-            return;
-
-        items.push({ id: uuidv4(), text: newItemText });
-        saveItems(items);
+    const handleNewItem = (event: React.FormEvent) => {
+        event.preventDefault();
+        if (!newItemText.trim()) return;
+        saveItems([...items, { id: uuidv4(), text: newItemText }]);
         setNewItemText('');
-    }
+    };
 
-    const handleItemChanged = (id: string, done: boolean) => {
-        const item = items.find(i => i.id === id);
-        if (item) {
-            item.done = done;
-            if (done && removeOnDone) {
-                setTimeout(() => {
-                    handleItemRemoved(id);
-                }, removeOnDoneDelay);
-            } else {
-                saveItems(items);
-            }
+    const handleItemChanged = (itemId: string, done: boolean) => {
+        saveItems(items.map(item => item.id === itemId ? { ...item, done } : item));
+        if (done && removeOnDone) {
+            setTimeout(() => {
+                // A later edit may have added another item or undone this one.
+                const current = LocalStorageService.getItemOrDefault<IChecklistItem[]>(storageKey, []);
+                saveItems(current.filter(item => item.id !== itemId || !item.done));
+            }, removeOnDoneDelay);
         }
     };
 
-    const handleItemRemoved = (id: string) => {
-        items.splice(items.findIndex(i => i.id === id), 1);
-        saveItems(items);
+    const handleItemRemoved = (itemId: string) => {
+        saveItems(items.filter(item => item.id !== itemId));
     };
 
     // Configure widget
@@ -130,14 +125,8 @@ function WidgetChecklist(props: WidgetSharedProps<ConfigProps>) {
                     <Input
                         placeholder={t('AddItem')}
                         className="w-full"
-                        onFocus={() => setIsInputFocusedOrFilled(true)}
-                        onBlur={() => {
-                            if (newItemText.length <= 0) {
-                                setIsInputFocusedOrFilled(false);
-                            }
-                        }}
-                        endDecorator={isInputFocusedOrFilled &&
-                            <IconButton type="submit" title="Add new"><Check /></IconButton>
+                        endDecorator={
+                            <IconButton type="submit" disabled={!newItemText.trim()} title="Add new"><Check /></IconButton>
                         }
                         value={newItemText}
                         onChange={(e) => setNewItemText(e.currentTarget.value)} />

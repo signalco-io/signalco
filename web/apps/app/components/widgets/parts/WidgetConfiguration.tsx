@@ -13,7 +13,6 @@ import WidgetConfigurationOption from '../../../src/widgets/IWidgetConfiguration
 
 type WidgetConfigurationDialogProps = {
     form: FormItems & Fields,
-    onCancel: () => void,
     onSave: (config: Record<string, unknown>) => void,
 }
 
@@ -22,6 +21,7 @@ export type WidgetConfigurationProps = {
     config: Record<string, unknown>,
     options: WidgetConfigurationOption<unknown>[],
     onConfiguration: (config: Record<string, unknown>) => void,
+    onCancel: () => void,
 }
 
 const useWidgetConfiguration = (
@@ -35,33 +35,20 @@ const useWidgetConfiguration = (
             continue;
         }
         const field = useFormField(
-            config ? config[configOption.name] : undefined,
+            config?.[configOption.name] ?? configOption.default,
             () => true,
             configOption.type,
             configOption.label);
         form[configOption.name] = field;
     }
 
-    const handleCancelConfiguration = () => {
-        onConfiguration(config || {});
-    };
-
     const handleSaveConfiguration = () => {
         const values = extractValues(form as Fields) as Record<string, unknown>;
 
-        // Include default values
-        options.filter(o => o.default).forEach(defaultOpt => {
-            if (Object.keys(values).indexOf(defaultOpt.name) < 0) {
-                values[defaultOpt.name] = defaultOpt.default;
-            }
-        })
-
-        // Submit
-        onConfiguration(values);
+        onConfiguration({ ...config, ...values });
     }
 
     return {
-        onCancel: handleCancelConfiguration,
         onSave: handleSaveConfiguration,
         form
     } as WidgetConfigurationDialogProps;
@@ -139,10 +126,10 @@ function WidgetConfiguration(props: WidgetConfigurationProps) {
         <ConfigurationDialog
             header="Configure widget"
             open={props.isOpen}
-            onClose={configProps.onCancel}
+            onClose={props.onCancel}
             actions={(
                 <>
-                    <Button onClick={configProps.onCancel}>Cancel</Button>
+                    <Button onClick={props.onCancel}>Cancel</Button>
                     <Button autoFocus onClick={handleSave}>Save changes</Button>
                 </>
             )}>

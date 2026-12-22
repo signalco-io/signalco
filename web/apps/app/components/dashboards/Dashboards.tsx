@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { notFound } from 'next/navigation';
 import Image from 'next/image';
 import dynamic from 'next/dynamic';
@@ -12,10 +12,11 @@ import { Button } from '@signalco/ui-primitives/Button';
 import { showNotification } from '@signalco/ui-notifications';
 import { Loadable } from '@signalco/ui/Loadable';
 import { useSearchParam } from '@signalco/hooks/useSearchParam';
-import { widgetType } from '../widgets/Widget';
+import type { Widget } from '../../src/dashboards/DashboardsRepository';
+import type { widgetType } from '../widgets/Widget';
 import ConfigurationDialog from '../shared/dialog/ConfigurationDialog';
 import useLocale from '../../src/hooks/useLocale';
-import useSaveDashboard from '../../src/hooks/dashboards/useSaveDashboard';
+import useSaveDashboard, { useSaveDashboardConfiguration } from '../../src/hooks/dashboards/useSaveDashboard';
 import useDashboard from '../../src/hooks/dashboards/useDashboard';
 import { SpacesEditingBackground } from './SpacesEditingBackground';
 import DashboardView from './DashboardView';
@@ -71,40 +72,45 @@ function SpaceBackground({ background }: { background?: string }) {
 }
 
 export function Dashboards() {
-    const { t } = useLocale('App', 'Dashboards');
     const [selectedId, setDashboardId] = useSearchParam('dashboard');
+    const [, setIsEditing] = useSearchParam('editing');
+    useEffect(() => {
+        setIsEditing(undefined);
+    }, [selectedId]);
+
+    return <DashboardEditor key={selectedId} selectedId={selectedId} onCreated={setDashboardId} />;
+}
+
+function DashboardEditor({ selectedId, onCreated }: { selectedId?: string; onCreated: (id: string) => void }) {
+    const { t } = useLocale('App', 'Dashboards');
     const { data: selectedDashboard, isLoading: selectedDashboardIsLoading, error: selectedDashboardError } = useDashboard(selectedId);
 
     const saveDashboard = useSaveDashboard();
     const [isEditingValue, setIsEditing] = useSearchParam('editing');
     const isEditing = isEditingValue === 'true';
-    const handleEditDone = async () => {
-        if (!selectedDashboard) {
-            console.warn('Can not save - dashboard not selected');
+    const [widgetDraft, setWidgetDraft] = useState<Widget[]>();
+    const widgets = widgetDraft ?? selectedDashboard?.configuration.widgets ?? [];
+    const saveWidgets = useSaveDashboardConfiguration(selectedId ?? '');
+    const handleEditDone = () => {
+        if (!selectedDashboard || saveWidgets.isPending) return;
+        if (!widgetDraft) {
+            setIsEditing(undefined);
             return;
         }
-
-        try {
-            console.debug(`Saving dashboard ${selectedId}...`, selectedDashboard);
-            await saveDashboard.mutateAsync(selectedDashboard);
-        } catch (err) {
-            console.error('Failed to save dashboards', err);
-            showNotification(t('SaveFailedNotification'), 'error');
-        } finally {
-            setIsEditing(undefined);
-        }
+        saveWidgets.mutate({ widgets: widgetDraft }, {
+            onSuccess: () => {
+                setWidgetDraft(undefined);
+                setIsEditing(undefined);
+            }
+        });
     };
-
-    useEffect(() => {
-        setIsEditing(undefined);
-    }, [selectedId]);
 
     const handleNewDashboard = async () => {
         try {
             const newDashboardId = await saveDashboard.mutateAsync({
                 alias: 'New dashboard'
             });
-            setDashboardId(newDashboardId);
+            onCreated(newDashboardId);
         } catch (err) {
             console.error('Failed to create dashboard', err);
             showNotification(t('NewDashboardErrorUnknown'), 'error');
@@ -112,14 +118,10 @@ export function Dashboards() {
     };
 
     const [showWidgetStore, setShowWidgetStore] = useState(false);
-    const handleAddWidget = useCallback((widgetType: widgetType) => {
-        selectedDashboard?.configuration.widgets.push({
-            id: 'new-widget',
-            order: selectedDashboard.configuration.widgets.length,
-            type: widgetType
-        });
+    const handleAddWidget = (type: widgetType) => {
+        setWidgetDraft([...widgets, { id: crypto.randomUUID(), order: widgets.length, type }]);
         setShowWidgetStore(false);
-    }, [selectedDashboard?.configuration.widgets]);
+    };
 
     const handleAddWidgetPlaceholder = () => {
         setIsEditing('true');
@@ -139,15 +141,18 @@ export function Dashboards() {
     return (
         <>
             <SpaceBackground background={selectedDashboard?.configuration.background} />
-            {isEditing && (
+            {isEditing && selectedDashboard && (
                 <>
                     <SpacesEditingBackground />
                     <Row>
                         <div className="xs:w-full px-2">
                             <Row spacing={1}>
-                                <Button onClick={() => setShowWidgetStore(true)}>{t('AddWidget')}</Button>
-                                <Button onClick={handleEditDone} fullWidth>{t('Save')}</Button>
+                                <Button disabled={saveWidgets.isPending} onClick={() => setShowWidgetStore(true)}>{t('AddWidget')}</Button>
+                                <Button loading={saveWidgets.isPending} onClick={handleEditDone} fullWidth>
+                                    {t(saveWidgets.isError ? 'RetrySave' : 'Save')}
+                                </Button>
                             </Row>
+                            {saveWidgets.isError && <p role="alert">{t('SaveFailedNotification')}</p>}
                         </div>
                     </Row>
                 </>
@@ -160,10 +165,13 @@ export function Dashboards() {
                 <DashboardPadding>
                     {selectedDashboard
                         ? (
-                            <DashboardView
-                                dashboard={selectedDashboard}
-                                isEditing={isEditing}
-                                onAddWidget={handleAddWidgetPlaceholder} />
+                            <div inert={saveWidgets.isPending}>
+                                <DashboardView
+                                    widgets={widgets}
+                                    isEditing={isEditing}
+                                    onWidgetsChange={updated => setWidgetDraft(updated.map((widget, order) => ({ ...widget, order })))}
+                                    onAddWidget={handleAddWidgetPlaceholder} />
+                            </div>
                         ) : (
                             <Stack alignItems="center" justifyContent="center">
                                 <Row style={{ height: '80vh' }} justifyContent="center">
@@ -180,9 +188,8 @@ export function Dashboards() {
             </Loadable>
             {selectedDashboard && (
                 <DashboardSettings
-                    key={selectedDashboard.id}
                     dashboard={selectedDashboard}
-                    isOpen={isDashboardSettingsOpen}
+                    isOpen={isDashboardSettingsOpen && !saveWidgets.isPending}
                     onClose={() => setIsDashboardSettingsOpen(undefined)} />
             )}
             <ConfigurationDialog open={showWidgetStore} onClose={() => setShowWidgetStore(false)} header={t('WidgetsStore')}>

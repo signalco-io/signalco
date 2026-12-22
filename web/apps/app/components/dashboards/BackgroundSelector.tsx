@@ -1,12 +1,16 @@
 import React from 'react';
 import { cx } from '@signalco/ui-primitives/cx';
 import { Button } from '@signalco/ui-primitives/Button';
+import useLocale from '../../src/hooks/useLocale';
 import { spaceBackgroundGradients } from './Dashboards';
 
 export function BackgroundSelector({ value, onChange }: { value?: string; onChange: (background: string | undefined) => void; }) {
+    const { t } = useLocale('App', 'Dashboards', 'BackgroundColors');
     return (
         <div className="grid grid-cols-[repeat(auto-fit,40px)] gap-2">
             <Button
+                aria-label={t('none')}
+                aria-pressed={!value}
                 className={cx(
                     'h-10 w-10 rounded-full transition-all border',
                     !value && 'ring-2 ring-primary/80 ring-offset-2'
@@ -18,6 +22,8 @@ export function BackgroundSelector({ value, onChange }: { value?: string; onChan
             {Object.keys(spaceBackgroundGradients).map((key) => (
                 <Button
                     key={key}
+                    aria-label={t(key)}
+                    aria-pressed={value === key}
                     className={cx(
                         'h-10 w-10 rounded-full transition-all border',
                         value === key && 'ring-2 ring-primary/80 ring-offset-2'
