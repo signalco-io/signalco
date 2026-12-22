@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { showNotification } from '@signalco/ui-notifications';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from '@signalco/ui-primitives/Menu';
 import { IconButton } from '@signalco/ui-primitives/IconButton';
 import { cx } from '@signalco/ui-primitives/cx';
@@ -30,10 +31,12 @@ export function DocumentDetailsToolbar({ id, saving }: DocumentDetailsToolbarPro
 
     const isPublic = document && document.sharedWithUsers.includes('public');
     const documentUpdate = useDocumentUpdate();
-    const handleShare = async (shareableEntity: ShareableEntity) => {
-        await documentUpdate.mutateAsync({
+    const handleShare = (shareableEntity: ShareableEntity) => {
+        documentUpdate.mutate({
             id,
             sharedWithUsers: shareableEntity.sharedWithUsers
+        }, {
+            onError: () => showNotification('Failed to change document sharing', 'error')
         });
     };
 

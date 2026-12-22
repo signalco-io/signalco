@@ -13,7 +13,8 @@
     "dev": "next -p 4003 --turbo",
     "build": "next build",
     "postbuild": "next-sitemap --config next-sitemap.config.cjs",
-    "start": "next start -p 4003"
+    "start": "next start -p 4003",
+    "test": "playwright test"
   },
   "dependencies": {
     "@azure/cosmos": "4.10.4",
