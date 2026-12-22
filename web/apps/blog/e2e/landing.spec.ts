@@ -12,3 +12,13 @@ export async function assertAccessibility(page: Page, url: string) {
 }
 
 test('should be accessible', ({ page }) => assertAccessibility(page, '/'));
+
+test('post navigation returns to the index and legal links go to the main site', async ({ page }) => {
+    await page.goto('/');
+    await page.getByText('Hello World', { exact: true }).click();
+    await page.getByRole('link', { name: /Back to Blog/ }).click();
+    await expect(page.getByText('All posts')).toBeVisible();
+    for (const slug of ['privacy-policy', 'terms-of-service', 'cookie-policy', 'acceptable-use-policy', 'sla']) {
+        await expect(page.locator(`a[href="https://www.signalco.io/legal/${slug}"]`)).toBeVisible();
+    }
+});
