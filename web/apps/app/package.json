@@ -7,7 +7,7 @@
     "type": "module",
     "license": "AGPL-3.0-only",
     "engines": {
-        "node": "26.x"
+        "node": "^26.15.1"
     },
     "scripts": {
         "prepare:api": "pnpm dlx openapi-typescript https://api.signalco.io/api/swagger.yaml -o ./src/api/signalco/schema.d.ts",

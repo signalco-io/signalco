@@ -1,22 +1,23 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useId, useState } from 'react';
 import { Button } from '@signalco/ui-primitives/Button';
+import { Input } from '@signalco/ui-primitives/Input';
 import { Rocket } from '@signalco/ui-icons';
 import { useSearchParam } from '@signalco/hooks/useSearchParam';
-import InputSubmit from './form/InputSubmit';
 import { siteUrl } from '../src/siteUrl';
 
 export default function InputGrabDomain({ placeholder, onRetry }: { placeholder?: string; onRetry?: () => void }) {
     const [domain, setDomain] = useSearchParam('domain');
     const [domainInput, setDomainInput] = useState(domain || '');
     const [error, setError] = useState<string>();
+    const errorId = useId();
 
     useEffect(() => { setDomainInput(domain || ''); }, [domain]);
 
-    const handleDomainChange = (input: string | number | readonly string[] | undefined) => {
+    function grabDomain() {
         try {
-            const value = typeof input === 'string' ? input.trim() : '';
+            const value = domainInput.trim();
             const nextDomain = value ? siteUrl(value).href : undefined;
             if (nextDomain && nextDomain === domain) onRetry?.();
             else setDomain(nextDomain);
@@ -27,25 +28,30 @@ export default function InputGrabDomain({ placeholder, onRetry }: { placeholder?
     }
 
     return (
-        <InputSubmit
-            placeholder={placeholder ?? 'example.com or https://example.com'}
-            aria-label="Domain"
-            aria-invalid={Boolean(error)}
-            helperText={error}
-            autoCapitalize="none"
-            autoCorrect="off"
-            spellCheck={false}
-            value={domainInput}
-            onChange={(e) => setDomainInput(e.target.value)}
-            onSubmit={handleDomainChange}
-            endDecorator={
-                <Button
-                    className="shrink-0 whitespace-nowrap"
-                    variant="solid"
-                    type="submit"
-                    startDecorator={<Rocket className="mr-1 size-5" />}>
-                    Grab
-                </Button>
-            } />
+        <form action={grabDomain}>
+            <Input
+                placeholder={placeholder ?? 'example.com or https://example.com'}
+                aria-label="Domain"
+                aria-invalid={Boolean(error)}
+                aria-describedby={error ? errorId : undefined}
+                autoCapitalize="none"
+                autoCorrect="off"
+                spellCheck={false}
+                value={domainInput}
+                onChange={event => {
+                    setDomainInput(event.target.value);
+                    setError(undefined);
+                }}
+                endDecorator={
+                    <Button
+                        className="shrink-0 whitespace-nowrap"
+                        variant="solid"
+                        type="submit"
+                        startDecorator={<Rocket className="mr-1 size-5" />}>
+                        Grab
+                    </Button>
+                } />
+            {error && <span id={errorId} role="alert" className="text-sm text-red-600 dark:text-red-300">{error}</span>}
+        </form>
     );
 }

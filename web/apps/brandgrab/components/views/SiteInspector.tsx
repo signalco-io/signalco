@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useMemo, useRef, useState, useTransition, type ReactNode } from 'react';
 import type { BrandResources } from '../../app/api/quick/route';
 import { devices, type Capture, type Device, type Inspection } from '../../src/inspector';
 import { analyzeSeo, contrast, groupColors, imagePalette, parseSitemap, safeLink } from '../../src/clientAnalysis';
@@ -97,33 +97,48 @@ function Sitemap({ domain }: { domain: string }) {
     const [url, setUrl] = useState(new URL('/sitemap.xml', domain).href);
     const [query, setQuery] = useState('');
     const [limit, setLimit] = useState(100);
-    const [loading, setLoading] = useState(false);
+    const [loading, startTransition] = useTransition();
     const request = useRef<AbortController | null>(null);
     useEffect(() => {
         const controller = new AbortController();
         getJson<{ url: string; text: string }>(`/api/document?${new URLSearchParams({ url: new URL('/robots.txt', domain).href })}`, controller.signal).then(data => {
             setRobots({ data });
             const first = data.text.match(/^sitemap:\s*(https?:\/\/\S+)/im)?.[1];
-            if (first) setUrl(first);
+            if (first) setUrl(current => current === new URL('/sitemap.xml', domain).href ? first : current);
         }).catch(e => { if (!controller.signal.aborted) setRobots({ error: String(e.message) }); });
         return () => { controller.abort(); request.current?.abort(); };
     }, [domain]);
     const parsed = useMemo(() => { if (!document.data) return undefined; try { return parseSitemap(document.data.text, document.data.url); } catch (e) { return String((e as Error).message); } }, [document.data]);
     const entries = typeof parsed === 'object' ? parsed.entries.filter(e => e.url.toLowerCase().includes(query.toLowerCase())) : [];
-    async function explore(target: string) {
+    function explore(target: string) {
         request.current?.abort();
         const controller = new AbortController(); request.current = controller;
-        setUrl(target); setLoading(true); setDocument({}); setLimit(100); setQuery('');
-        try { const data = await getJson<{ url: string; text: string }>(`/api/document?${new URLSearchParams({ url: target })}`, controller.signal); if (!controller.signal.aborted) setDocument({ data }); }
-        catch (e) { if (!controller.signal.aborted) setDocument({ error: String((e as Error).message) }); }
-        finally { if (!controller.signal.aborted) setLoading(false); }
+        setUrl(target); setLimit(100); setQuery('');
+        startTransition(async () => {
+            try {
+                const data = await getJson<{ url: string; text: string }>(`/api/document?${new URLSearchParams({ url: target })}`, controller.signal);
+                if (!controller.signal.aborted) setDocument({ data });
+            } catch (e) {
+                if (!controller.signal.aborted) setDocument({ error: String((e as Error).message) });
+            }
+        });
     }
+    const error = loading ? undefined : document.error || (typeof parsed === 'string' ? parsed : undefined);
     const discovered = robots.data?.text.match(/^sitemap:\s*(https?:\/\/\S+)/gim)?.map(line => line.replace(/^sitemap:\s*/i, '')) || [];
     return <div className="inspector-stack"><Panel title="Sitemap explorer" note="Browse sitemap indexes and URL lists one document at a time. Documents are limited to 2 MB; compressed .gz files are not supported.">
-        <form className="inspector-form" onSubmit={e => { e.preventDefault(); void explore(url); }}><label htmlFor="sitemap-url">Sitemap URL</label><div><input id="sitemap-url" type="url" required value={url} onChange={e => setUrl(e.target.value)} /><button type="submit" disabled={loading}>Explore</button></div></form>
-        {discovered.length > 0 && <div className="inspector-pills">{discovered.map(item => <button type="button" key={item} onClick={() => void explore(item)}>{item}</button>)}</div>}
-        {loading && <Message loading="Loading sitemap…" />}{document.error && <Message error={document.error} />}{typeof parsed === 'string' && <Message error={parsed} />}
-        {typeof parsed === 'object' && <><p>{parsed.entries.length} {parsed.index ? 'sitemaps' : 'URLs'} found</p><label className="inspector-filter">Filter URLs<input value={query} onChange={e => {setQuery(e.target.value);setLimit(100);}} type="search" /></label><ul className="inspector-sitemap">{entries.slice(0,limit).map((entry,i) => <li key={`${entry.url}:${i}`}>{parsed.index ? <button type="button" onClick={() => void explore(entry.url)}>{entry.url}</button> : <a href={entry.url} target="_blank" rel="noreferrer">{entry.url}</a>}{entry.modified && <small>Updated {entry.modified}</small>}</li>)}</ul>{entries.length > limit && <button type="button" onClick={() => setLimit(v => v + 100)}>Show 100 more ({entries.length - limit} remaining)</button>}</>}
+        <form className="inspector-form" action={() => explore(url)}>
+            <label htmlFor="sitemap-url">Sitemap URL</label>
+            <div>
+                <input id="sitemap-url" type="url" required disabled={loading} value={url}
+                    aria-describedby={error ? 'sitemap-error' : undefined}
+                    onChange={e => { setUrl(e.target.value); setDocument({}); }} />
+                <button type="submit" disabled={loading}>{error ? 'Retry' : 'Explore'}</button>
+            </div>
+        </form>
+        {discovered.length > 0 && <div className="inspector-pills">{discovered.map(item => <button type="button" key={item} onClick={() => explore(item)}>{item}</button>)}</div>}
+        {loading && <Message loading="Loading sitemap…" />}
+        {error && <p role="alert" id="sitemap-error" className="inspector-error">{error}</p>}
+        {!loading && typeof parsed === 'object' && <><p>{parsed.entries.length} {parsed.index ? 'sitemaps' : 'URLs'} found</p><label className="inspector-filter">Filter URLs<input value={query} onChange={e => {setQuery(e.target.value);setLimit(100);}} type="search" /></label><ul className="inspector-sitemap">{entries.slice(0,limit).map((entry,i) => <li key={`${entry.url}:${i}`}>{parsed.index ? <button type="button" onClick={() => explore(entry.url)}>{entry.url}</button> : <a href={entry.url} target="_blank" rel="noreferrer">{entry.url}</a>}{entry.modified && <small>Updated {entry.modified}</small>}</li>)}</ul>{entries.length > limit && <button type="button" onClick={() => setLimit(v => v + 100)}>Show 100 more ({entries.length - limit} remaining)</button>}</>}
     </Panel><Panel title="robots.txt">{robots.data ? <pre>{robots.data.text}</pre> : <Message error={robots.error} loading="Loading robots.txt…" />}</Panel></div>;
 }
 export default function SiteInspector({ domain }: { domain: string }) {

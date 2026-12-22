@@ -27,6 +27,9 @@ const nextConfig = {
     },
     async headers() {
         return [{
+            source: '/api/:resource(users|accounts|workers|auth)/:path*',
+            headers: [{ key: 'Cache-Control', value: 'private, no-store' }]
+        }, {
             source: '/(.*)',
             headers: createSecureHeaders(combineSecureHeaders(
                 ['workingparty.ai', 'next.workingparty.ai'],

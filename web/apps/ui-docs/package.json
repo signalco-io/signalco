@@ -11,7 +11,7 @@
     "clean": "rimraf node_modules/.cache/storybook"
   },
   "engines": {
-    "node": "26.x"
+    "node": "^26.15.1"
   },
   "devDependencies": {
     "@signalco/tsconfig": "workspace:*",
