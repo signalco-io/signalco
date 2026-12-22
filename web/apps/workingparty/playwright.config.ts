@@ -13,7 +13,8 @@ const config: PlaywrightTestConfig = {
     testDir: path.join(dirname(fileURLToPath(import.meta.url)), 'e2e'),
     outputDir: 'test-results/',
     webServer: {
-        command: 'pnpm start',
+        command: 'pnpm exec next start -H 127.0.0.1',
+        env: { PORT: String(PORT) },
         url: baseURL,
         timeout: 120 * 1000
     },

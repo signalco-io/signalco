@@ -180,6 +180,7 @@ export function Dashboards() {
             </Loadable>
             {selectedDashboard && (
                 <DashboardSettings
+                    key={selectedDashboard.id}
                     dashboard={selectedDashboard}
                     isOpen={isDashboardSettingsOpen}
                     onClose={() => setIsDashboardSettingsOpen(undefined)} />

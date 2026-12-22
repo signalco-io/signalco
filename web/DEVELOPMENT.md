@@ -18,7 +18,7 @@
 
 Requirements:
 
-- [Node.js](https://nodejs.org/) 26.x
+- [Node.js](https://nodejs.org/) 26.15.1 or later in the 26.x line (run `nvm install` in `web/` to use the version in `.nvmrc`)
 - [pnpm](https://pnpm.io/installation)
 
 Install and enable Corepack for Node.js 26:

@@ -27,6 +27,9 @@ const nextConfig = {
     },
     async headers() {
         return [{
+            source: '/api/:path*',
+            headers: [{ key: 'Cache-Control', value: 'private, no-store' }]
+        }, {
             source: '/(.*)',
             headers: createSecureHeaders(combineSecureHeaders(
                 ['doprocess.app', 'doprocess.signalco.io', 'doprocess.signalco.dev'],
