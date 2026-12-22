@@ -4,23 +4,15 @@ import { Dashboard, dashboardModelFromEntity } from '../../dashboards/Dashboards
 
 export default function useDashboard(id?: string): Omit<ReturnType<typeof useEntity>, 'data'> & { data: Dashboard | null | undefined } {
     const dashboardEntity = useEntity(id);
-    const dashboard = useMemo(() =>
-        dashboardEntity.data
-            ? dashboardModelFromEntity(dashboardEntity.data)
-            : null,
-        [dashboardEntity.data]);
-
-    if (!dashboardEntity.isLoading && Boolean(dashboardEntity.data) && dashboardEntity.data?.type !== 2) {
-        return {
-            isLoading: false,
-            error: new Error('Invalid dashboard entity'),
-            isPending: false,
-            isStale: true,
-            data: null
-        };
-    }
-    return {
-        ...dashboardEntity,
-        data: dashboard
-    };
+    const entity = dashboardEntity.data;
+    const result = useMemo(() => {
+        if (!entity) return { data: null };
+        if (entity.type !== 2) return { data: null, error: new Error('Invalid dashboard entity') };
+        try {
+            return { data: dashboardModelFromEntity(entity) };
+        } catch {
+            return { data: null, error: new Error('Invalid dashboard configuration') };
+        }
+    }, [entity]);
+    return { ...dashboardEntity, ...result };
 }

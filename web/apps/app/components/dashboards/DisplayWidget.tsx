@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { SyntheticListenerMap } from '@dnd-kit/core/dist/hooks/utilities';
 import { DraggableAttributes } from '@dnd-kit/core';
 import Widget, { WidgetProps } from '../widgets/Widget';
@@ -17,22 +17,19 @@ type WidgetConfig = {
 
 export default function DisplayWidget(props: WidgetProps & DisplayWidgetProps) {
     const { style, elementRef, attributes, listeners, ...rest } = props;
-    const [span, setSpan] = useState({
-        colSpan: (rest.config as WidgetConfig)?.columns || 2,
-        rowSpan: (rest.config as WidgetConfig)?.rows || 2
-    });
+    const { rows, columns } = rest.config as WidgetConfig;
 
     return (
         <div
             ref={elementRef}
             style={{
-                gridRowStart: `span ${span.rowSpan}`,
-                gridColumnStart: `span ${span.colSpan}`,
+                gridRowStart: `span ${rows || 2}`,
+                gridColumnStart: `span ${columns || 2}`,
                 ...style
             }}
             {...attributes}
             {...listeners}>
-            <Widget {...rest} onResize={(r, c) => setSpan({ rowSpan: r, colSpan: c })} />
+            <Widget {...rest} />
         </div>
     );
 }

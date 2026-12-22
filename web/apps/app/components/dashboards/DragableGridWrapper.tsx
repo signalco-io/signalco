@@ -26,11 +26,8 @@ export default function DragableGridWrapper(props: PropsWithChildren<{ order: st
         if (over && active.id !== over.id) {
             const oldIndex = order.indexOf(active.id.toString());
             const newIndex = order.indexOf(over.id.toString());
-            const newOrderedWidgets = arrayMove(order, oldIndex, newIndex);
-            const newOrder = [];
-            for (let i = 0; i < newOrderedWidgets.length; i++) {
-                newOrder.push(order[i]);
-            }
+            if (oldIndex >= 0 && newIndex >= 0)
+                props.orderChanged(arrayMove(order, oldIndex, newIndex));
         }
     }
 
@@ -38,8 +35,7 @@ export default function DragableGridWrapper(props: PropsWithChildren<{ order: st
         <DndContext
             sensors={sensors}
             modifiers={[snapCenterToCursor]}
-            onDragEnd={handleDragEnd}
-            onDragCancel={handleDragEnd}>
+            onDragEnd={handleDragEnd}>
             <SortableContext items={order} strategy={undefined}>
                 {children}
             </SortableContext>

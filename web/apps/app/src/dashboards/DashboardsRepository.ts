@@ -1,17 +1,12 @@
-import { arrayMax, objectWithKey } from '@signalco/js';
 import UserSettingsProvider from '../services/UserSettingsProvider';
 import IEntityDetails from '../entity/IEntityDetails';
-import { entityUpsertAsync, entityDeleteAsync } from '../entity/EntityRepository';
+import { entityAsync, entityUpsertAsync, entityDeleteAsync } from '../entity/EntityRepository';
 import { setAsync } from '../contacts/ContactRepository';
-import { widgetType } from '../../components/widgets/Widget';
+import type { widgetType } from '../../components/widgets/Widget';
 
 export type DashboardSet = {
     id?: string;
     alias: string;
-}
-
-export type DashboardSetConfiguration = DashboardSet & {
-    configuration: DashboardConfiguration;
 }
 
 export type Widget = {
@@ -30,51 +25,74 @@ export type Dashboard = IEntityDetails & {
     configuration: DashboardConfiguration;
 };
 
-export function dashboardModelFromEntity(entity: IEntityDetails): Dashboard {
-    const configurationSerializedContact = entity.contacts.find(c => c.channelName === 'config' && c.contactName === 'configuration');
-    const configurationSerialized = configurationSerializedContact?.valueSerialized;
+const configurationContact = { channelName: 'config', contactName: 'configuration' };
 
-    const background = configurationSerialized != null
-        ? (objectWithKey(JSON.parse(configurationSerialized), 'background')?.background ?? undefined) as (string | undefined)
-        : undefined;
+function serializedConfiguration(entity: IEntityDetails) {
+    return entity.contacts.find(c => c.channelName === configurationContact.channelName &&
+        c.contactName === configurationContact.contactName)?.valueSerialized;
+}
 
-    const widgets = (configurationSerialized != null
-        ? (objectWithKey(JSON.parse(configurationSerialized), 'widgets')?.widgets ?? []) as Array<Widget> // TODO: Construct models
-        : [])
-        .map((w, i) => ({ ...w, id: i.toString() }));
-
-    // Apply widget order (if not specified)
-    for (const w of widgets) {
-        if (typeof w.order === 'undefined') {
-            const maxOrder = arrayMax(widgets.filter(w => typeof w.order !== 'undefined').map(i => i.order), (i => i));
-            w.order = (maxOrder ?? 0) + 1;
-        }
+function readConfiguration(entity: IEntityDetails): Partial<DashboardConfiguration> {
+    const serialized = serializedConfiguration(entity);
+    if (serialized == null) return {};
+    const data = JSON.parse(serialized);
+    if (!data || typeof data !== 'object' || Array.isArray(data) ||
+        ('widgets' in data && data.widgets != null && !Array.isArray(data.widgets))) {
+        throw new Error('Invalid dashboard configuration');
     }
+    return data;
+}
 
+function orderedWidgets(widgets: Widget[]) {
+    // Older dashboards have missing or repeated ids. Reserve all stored ids first.
+    const reserved = new Set(widgets.map(widget => widget.id));
+    const seen = new Set<string>();
+    return widgets.map((widget, index) => {
+        let id = widget.id;
+        if (!id || id === 'new-widget' || seen.has(id)) {
+            // Legacy checklists store browser data under their original array index.
+            id = String(index);
+            if (reserved.has(id)) id = `legacy-${index}`;
+            while (reserved.has(id)) id += '-';
+        }
+        seen.add(id);
+        return { ...widget, id };
+    }).sort((a, b) => (a.order ?? Infinity) - (b.order ?? Infinity))
+        .map((widget, order) => ({ ...widget, order }));
+}
+
+export function dashboardModelFromEntity(entity: IEntityDetails): Dashboard {
+    const configuration = readConfiguration(entity);
     return {
         ...entity,
         configuration: {
-            widgets,
-            background
+            ...configuration,
+            widgets: orderedWidgets(configuration.widgets ?? [])
         }
     };
 }
 
-export async function saveDashboardAsync(dashboard: DashboardSet | DashboardSetConfiguration) {
-    const id = await entityUpsertAsync(dashboard.id, 2, dashboard.alias);
-    if ('widgets' in dashboard && 'background' in dashboard) {
-        const dashboardConfigurationPointer = {
-            entityId: id,
-            channelName: 'config',
-            contactName: 'configuration'
-        };
-        await setAsync(dashboardConfigurationPointer,
-            JSON.stringify({
-                widgets: dashboard.widgets,
-                background: dashboard.background
-            }));
-    }
-    return id;
+export function saveDashboardAsync(dashboard: DashboardSet) {
+    return entityUpsertAsync(dashboard.id, 2, dashboard.alias);
+}
+
+export type DashboardChange = { background: string | undefined } | { widgets: Widget[] };
+
+export async function saveDashboardConfigurationAsync(id: string, change: DashboardChange) {
+    // Background and widget editors share one contact. Merge only the edited field.
+    const current = await entityAsync(id);
+    if (!current || current.id !== id || current.type !== 2)
+        throw new Error('Dashboard not found');
+    const value = JSON.stringify({ ...readConfiguration(current), ...change });
+    if (serializedConfiguration(current) === value) return current;
+
+    await setAsync({ entityId: id, ...configurationContact }, value);
+
+    // The contact endpoint can acknowledge a write without persisting it.
+    const saved = await entityAsync(id);
+    if (!saved || saved.id !== id || serializedConfiguration(saved) !== value)
+        throw new Error('Dashboard configuration was not saved');
+    return saved;
 }
 
 export function deleteDashboardAsync(id: string) {

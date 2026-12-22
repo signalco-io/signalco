@@ -7,7 +7,7 @@ import { useSearchParam } from '@signalco/hooks/useSearchParam';
 import ConfirmDeleteButton from '../shared/dialog/ConfirmDeleteButton';
 import ConfigurationDialog from '../shared/dialog/ConfigurationDialog';
 import useLocale from '../../src/hooks/useLocale';
-import useSaveDashboard from '../../src/hooks/dashboards/useSaveDashboard';
+import useSaveDashboard, { useSaveDashboardConfiguration } from '../../src/hooks/dashboards/useSaveDashboard';
 import useDeleteDashboard from '../../src/hooks/dashboards/useDeleteDashboard';
 import { Dashboard } from '../../src/dashboards/DashboardsRepository';
 import { BackgroundSelector } from './BackgroundSelector';
@@ -26,14 +26,26 @@ function DashboardSettings({ isOpen, dashboard, onClose }: DashboardSettingsProp
     const errorId = useId();
     const inFlight = useRef(false);
     const [, setDashboardId] = useSearchParam('dashboard');
-    const { mutateAsync, isPending, isError, reset } = useSaveDashboard();
+    const savedName = useRef(dashboard.alias);
+    const originalBackground = useRef(dashboard.configuration.background);
+    const rename = useSaveDashboard();
+    const saveConfiguration = useSaveDashboardConfiguration(dashboard.id);
+    const isPending = rename.isPending || saveConfiguration.isPending;
+    const isError = rename.isError || saveConfiguration.isError;
+    const { reset: resetRename } = rename;
+    const { reset: resetConfiguration } = saveConfiguration;
     const deleteDashboard = useDeleteDashboard();
 
     const handleSave = async () => {
         if (inFlight.current || isPending) return;
         inFlight.current = true;
         try {
-            await mutateAsync({ id: dashboard.id, alias: name, configuration: dashboard.configuration });
+            if (name !== savedName.current) {
+                await rename.mutateAsync({ id: dashboard.id, alias: name });
+                savedName.current = name;
+            }
+            if (background !== originalBackground.current)
+                await saveConfiguration.mutateAsync({ background });
         } catch {
             // The mutation error is shown beside the draft.
             return;
@@ -56,9 +68,12 @@ function DashboardSettings({ isOpen, dashboard, onClose }: DashboardSettingsProp
         if (!isOpen) {
             setName(dashboard.alias);
             setBackground(dashboard.configuration.background);
-            reset();
+            savedName.current = dashboard.alias;
+            originalBackground.current = dashboard.configuration.background;
+            resetRename();
+            resetConfiguration();
         }
-    }, [isOpen, dashboard.alias, dashboard.configuration.background, reset]);
+    }, [isOpen, dashboard.alias, dashboard.configuration.background, resetRename, resetConfiguration]);
 
     return (
         <ConfigurationDialog
@@ -81,10 +96,10 @@ function DashboardSettings({ isOpen, dashboard, onClose }: DashboardSettingsProp
                         value={name}
                         readOnly={isPending}
                         aria-busy={isPending || undefined}
-                        aria-invalid={isError || undefined}
+                        aria-invalid={rename.isError || undefined}
                         aria-describedby={isError ? errorId : undefined}
                         onChange={event => {
-                            if (isError) reset();
+                            if (rename.isError) resetRename();
                             setName(event.target.value);
                         }} />
                     {isPending && <p role="status" className="text-sm">{t('Saving')}</p>}
@@ -97,7 +112,10 @@ function DashboardSettings({ isOpen, dashboard, onClose }: DashboardSettingsProp
                 <fieldset disabled={isPending} className="space-y-4">
                     <Stack spacing={2}>
                         <Typography level="body2" semiBold>{t('Background')}</Typography>
-                        <BackgroundSelector value={background} onChange={setBackground} />
+                        <BackgroundSelector value={background} onChange={value => {
+                            if (saveConfiguration.isError) resetConfiguration();
+                            setBackground(value);
+                        }} />
                     </Stack>
                     <Stack spacing={1}>
                         <Typography level="body2" semiBold>{t('Advanced')}</Typography>

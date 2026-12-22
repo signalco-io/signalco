@@ -6,6 +6,7 @@ import { Card } from '@signalco/ui-primitives/Card';
 import { Button } from '@signalco/ui-primitives/Button';
 import { Delete, MoreHorizontal, Settings } from '@signalco/ui-icons';
 import { ErrorBoundary } from '@signalco/ui/ErrorBoundary';
+import useLocale from '../../../src/hooks/useLocale';
 import IWidgetConfigurationOption from '../../../src/widgets/IWidgetConfigurationOption';
 import { IsConfigurationValid } from '../../../src/widgets/ConfigurationValidator';
 
@@ -35,6 +36,7 @@ export default function WidgetCard(props: IWidgetCardProps) {
         onRemove
     } = props;
 
+    const { t } = useLocale('App', 'Dashboards');
     const width = (config as CardConfig)?.columns || 2;
     const height = (config as CardConfig)?.rows || 2;
 
@@ -76,8 +78,8 @@ export default function WidgetCard(props: IWidgetCardProps) {
                     {isEditMode && (
                         <div className="absolute right-0 top-0">
                             <DropdownMenu>
-                            <DropdownMenuTrigger asChild>
-                                    <Button className="min-w-[42px]"><MoreHorizontal /></Button>
+                                <DropdownMenuTrigger asChild>
+                                    <Button aria-label={t('WidgetOptions')} className="min-w-[42px]"><MoreHorizontal /></Button>
                                 </DropdownMenuTrigger>
                                 <DropdownMenuContent>
                                     {options && (
@@ -97,6 +99,7 @@ export default function WidgetCard(props: IWidgetCardProps) {
             </Card>
             {(isConfiguring && options) &&
                 <WidgetConfiguration
+                    onCancel={() => setIsConfiguring(false)}
                     onConfiguration={handleOnConfiguration}
                     options={options}
                     config={config}
