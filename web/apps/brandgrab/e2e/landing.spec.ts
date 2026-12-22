@@ -98,8 +98,10 @@ test('rejects invalid input and allows clearing a lookup', async ({ page }) => {
     await input.fill('file://example.com');
     await page.getByRole('button', { name: 'Grab' }).click();
     await expect(input).toHaveAttribute('aria-invalid', 'true');
-    await expect(page.getByText('Enter a public website domain or an HTTP(S) URL.')).toBeVisible();
+    await expect(input).toHaveAccessibleDescription('Enter a public website domain or an HTTP(S) URL.');
+    await expect(page.getByRole('alert').filter({ hasText: 'Enter a public website' })).toBeVisible();
     await input.fill('');
+    await expect(input).toHaveAttribute('aria-invalid', 'false');
     await input.press('Enter');
     await expect(page).toHaveURL('/');
     await expect(page.getByRole('heading', { name: 'Example branding', exact: true })).toHaveCount(0);
@@ -135,6 +137,39 @@ test('device results appear independently and tab keyboard navigation works', as
     await page.keyboard.press('ArrowRight');
     await expect(page.getByRole('tab', { name: 'Branding', exact: true })).toBeFocused();
     await expect(page.getByRole('tab', { name: 'Branding', exact: true })).toHaveAttribute('aria-selected', 'true');
+});
+
+test('sitemap announces a delayed failure and retries the same URL', async ({ page }) => {
+    await mockLookup(page);
+    let release!: () => void;
+    const held = new Promise<void>(resolve => { release = resolve; });
+    const requests: string[] = [];
+    await page.route('**/api/document?*', async route => {
+        const url = new URL(route.request().url()).searchParams.get('url')!;
+        if (url.endsWith('robots.txt')) return route.fulfill({ json: { url, text: '' } });
+        requests.push(url);
+        await held;
+        if (requests.length === 1) return route.fulfill({ status: 503, json: { error: 'Sitemap unavailable.' } });
+        await route.fulfill({ json: { url, text: '<urlset><url><loc>https://example.com/about</loc></url></urlset>' } });
+    });
+
+    await page.goto('/?domain=example.com');
+    await page.getByRole('tab', { name: 'Sitemap', exact: true }).click();
+    const input = page.getByRole('textbox', { name: 'Sitemap URL' });
+    const url = 'https://example.com/posts.xml';
+    await input.fill(url);
+    await input.press('Enter');
+    await expect(input).toBeDisabled();
+    await expect(page.getByRole('button', { name: 'Explore', exact: true })).toBeDisabled();
+    await expect(page.getByRole('status').filter({ hasText: 'Loading sitemap' })).toBeVisible();
+    release();
+
+    await expect(input).toHaveAccessibleDescription('Sitemap unavailable.');
+    await expect(input).toHaveValue(url);
+    await page.getByRole('button', { name: 'Retry' }).click();
+    await expect(page.getByRole('link', { name: 'https://example.com/about', exact: true })).toBeVisible();
+    await expect(input).toHaveAccessibleDescription('');
+    expect(requests).toEqual([url, url]);
 });
 
 test('SEO, accessibility and nested sitemap exploration work on the client', async ({ page }) => {
