@@ -26,7 +26,7 @@ const googleScript = `
 `;
 
 async function beginLogin(page: Page, baseURL: string, {
-    failFirstNegotiation = false, googleEnabled = false, path = '/spaces'
+    failFirstNegotiation = false, googleEnabled = false, path = '/spaces', space = dashboard
 } = {}) {
     const calls: string[] = [];
     const authCalls: string[] = [];
@@ -157,7 +157,7 @@ async function beginLogin(page: Page, baseURL: string, {
             }
             if (pathname === '/api/auth/pats')
                 return route.fulfill({ headers, json: [] });
-            return route.fulfill({ headers, json: pathname === '/api/entities' ? [dashboard] : dashboard });
+            return route.fulfill({ headers, json: pathname === '/api/entities' ? [space] : space });
         }
         if (origin === hubOrigin && pathname === '/client/negotiate') {
             if (request.headers().authorization !== 'Bearer offline-hub-token')
@@ -204,6 +204,59 @@ test('invalid codes keep the dashboard and SignalR disconnected', async ({ page,
     await expect(page.getByRole('alert').filter({ hasText: 'That code' })).toBeVisible();
     expect(login.authCalls).toEqual(['session', 'email/start', 'email/verify']);
     login.expectNoConnection();
+});
+
+test('a failed dashboard rename preserves the draft and retries once', async ({ page, baseURL, isMobile }) => {
+    const space = { ...dashboard };
+    const login = await beginLogin(page, baseURL!, { path: '/spaces?dashboard=test-space&settings=true', space });
+    const writes: Route[] = [];
+    const headers = { 'Access-Control-Allow-Origin': baseURL! };
+    await page.route(apiOrigin + '/api/entity', route => { writes.push(route); });
+    await submitEmail(page, code);
+    if (isMobile) {
+        await page.evaluate(() => {
+            localStorage.setItem('locale', JSON.stringify('hr'));
+            window.dispatchEvent(new StorageEvent('storage', { key: 'locale' }));
+        });
+    }
+
+    const dialog = page.getByRole('dialog');
+    const field = dialog.getByRole('textbox', { name: isMobile ? 'Naziv' : 'Name' });
+    const save = dialog.getByRole('button', { name: isMobile ? 'Spremi promjene' : 'Save changes' });
+    const saving = dialog.getByRole('status');
+    const error = dialog.getByRole('alert');
+    const draft = 'Weekend';
+    await expect(field).toHaveValue(space.alias);
+    await field.fill(draft);
+    await field.press('Enter');
+    await expect.poll(() => writes.length).toBe(1);
+    await expect(saving).toHaveText(isMobile ? 'Spremanje promjena…' : 'Saving changes…');
+    await expect(field).not.toBeEditable();
+    await expect(save).toBeDisabled();
+    await expect(dialog.getByRole('button', { name: isMobile ? 'Otkaži' : 'Cancel' })).toBeDisabled();
+    await field.press('Escape');
+    await dialog.locator('form').evaluate((form: HTMLFormElement) => form.requestSubmit());
+    await writes[0]!.fulfill({ headers, status: 503 });
+    await expect(error).toBeVisible();
+    await expect(field).toHaveAccessibleDescription(isMobile
+        ? 'Spremanje postavki nadzorne ploče nije uspjelo.'
+        : 'Could not save dashboard settings.');
+    await expect(field).toBeEditable();
+    await expect(field).toHaveValue(draft);
+
+    await dialog.getByRole('button', { name: isMobile ? 'Pokušaj ponovno' : 'Try again' }).click();
+    await expect.poll(() => writes.length).toBe(2);
+    await expect(saving).toBeVisible();
+    await expect(error).toBeHidden();
+    await expect(field).toHaveAccessibleDescription('');
+    await expect(field).not.toBeEditable();
+    space.alias = draft;
+    await writes[1]!.fulfill({ headers, json: { id: space.id } });
+    await expect(dialog).toBeHidden();
+    await expect(page.getByRole('button', { name: draft })).toBeVisible();
+    const payload = { id: space.id, type: space.type, alias: draft };
+    expect(writes.map(route => route.request().postDataJSON())).toEqual([payload, payload]);
+    expect(login.errors).toEqual([]);
 });
 
 test('a session changed in another tab stops the previous dashboard', async ({ page, baseURL }) => {

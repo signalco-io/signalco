@@ -6,6 +6,7 @@ import { Modal } from '@signalco/ui-primitives/Modal';
 
 export interface IConfigurationDialogProps {
     open?: boolean;
+    dismissible?: boolean;
     header: React.ReactNode,
     headerActions?: React.ReactNode,
     onClose?: () => void,
@@ -15,14 +16,15 @@ export interface IConfigurationDialogProps {
 }
 
 function ConfigurationDialog({
-    children, header, headerActions, open, onClose, actions, trigger
+    children, header, headerActions, open, onClose, actions, trigger, dismissible = true
 }: IConfigurationDialogProps) {
     return (
         <Modal
             title={typeof header === 'string' ? header : 'Configuration'}
             trigger={trigger}
             open={open}
-            onOpenChange={(newOpenState: boolean) => !newOpenState && onClose && onClose()}>
+            dismissible={dismissible}
+            onOpenChange={(newOpenState: boolean) => !newOpenState && dismissible && onClose?.()}>
             <Stack spacing={2}>
                 <Row justifyContent="space-between">
                     <Typography level="h5">{header}</Typography>

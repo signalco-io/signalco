@@ -13,7 +13,8 @@
         "dev": "next -p 4005 --turbo",
         "build": "next build",
         "postbuild": "next-sitemap --config next-sitemap.config.cjs",
-        "start": "next start -p 4004"
+        "start": "next start -p 4004",
+        "test": "playwright test"
     },
     "dependencies": {
         "@azure/communication-email": "1.1.0",
