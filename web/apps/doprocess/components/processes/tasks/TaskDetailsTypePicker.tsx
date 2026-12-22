@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { showNotification } from '@signalco/ui-notifications';
 import { Typography } from '@signalco/ui-primitives/Typography';
 import { Popper } from '@signalco/ui-primitives/Popper';
 import { ListItem } from '@signalco/ui-primitives/ListItem';
@@ -14,14 +15,16 @@ import { useDocuments } from '../../../src/hooks/useDocuments';
 export default function TaskDetailsTypePicker({ processId, taskDefinitionId, onPicked }: { processId: string, taskDefinitionId: string, onPicked?: (type: string, typeData?: string) => void }) {
     const taskDefinitionUpdate = useProcessTaskDefinitionUpdate();
 
-    const handleTypePicked = async (type: string, typeData?: string) => {
-        await taskDefinitionUpdate.mutateAsync({
+    const handleTypePicked = (type: string, typeData?: string) => {
+        taskDefinitionUpdate.mutate({
             processId,
             taskDefinitionId,
             type,
             typeData
+        }, {
+            onSuccess: () => onPicked?.(type, typeData),
+            onError: () => showNotification('Failed to change task type', 'error')
         });
-        onPicked?.(type, typeData);
     }
 
     const [selectDocumentOpen, setSelectDocumentOpen] = useState(false);

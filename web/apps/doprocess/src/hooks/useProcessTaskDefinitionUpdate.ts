@@ -1,4 +1,5 @@
-import { UseMutationResult, useMutation, useQueryClient } from '@tanstack/react-query';
+import { type MutationKey, useIsMutating, useMutation, useQueryClient } from '@tanstack/react-query';
+import { putJson } from '../helpers/putJson';
 import { handleArrayOptimisticUpdate, handleOptimisticUpdate } from '../helpers/queryHelpers';
 import { ProcessTaskDefinitionDto } from '../../app/api/dtos/dtos';
 import { processTaskDefinitionsKey } from './useProcessTaskDefinitions';
@@ -13,25 +14,12 @@ type TaskDefinitionUpdateArgs = {
     order?: string;
 };
 
-async function fetchPutProcessTaskDefinition(processId: string, taskDefinitionId: string, data: object) {
-    await fetch(`/api/processes/${processId}/task-definitions/${taskDefinitionId}`, {
-        method: 'PUT',
-        body: JSON.stringify(data),
-    });
-}
-
-export function useProcessTaskDefinitionUpdate(): UseMutationResult<void, Error, TaskDefinitionUpdateArgs, {
-    previousItems: unknown;
-    previousItem: unknown;
-}>
-{
+export function useProcessTaskDefinitionUpdate(mutationKey?: MutationKey) {
     const client = useQueryClient();
     return useMutation({
-        mutationFn: ({ processId, taskDefinitionId, ...rest }: TaskDefinitionUpdateArgs) => fetchPutProcessTaskDefinition(processId, taskDefinitionId, {
-            processId,
-            taskDefinitionId,
-            ...rest
-        }),
+        mutationKey,
+        mutationFn: (data: TaskDefinitionUpdateArgs) =>
+            putJson(`/api/processes/${data.processId}/task-definitions/${data.taskDefinitionId}`, data),
         onMutate: async (newItem) => ({
             previousItems: await handleArrayOptimisticUpdate<ProcessTaskDefinitionDto, TaskDefinitionUpdateArgs>(client, processTaskDefinitionsKey(newItem.processId), newItem, (curr) => curr.id === newItem.taskDefinitionId),
             previousItem: await handleOptimisticUpdate(client, processTaskDefinitionKey(newItem.processId, newItem.taskDefinitionId), newItem)
@@ -48,4 +36,18 @@ export function useProcessTaskDefinitionUpdate(): UseMutationResult<void, Error,
             client.invalidateQueries({ queryKey: processTaskDefinitionsKey(processId) });
         }
     });
+}
+
+// The same task can be renamed from both the list and the selected heading.
+export function useTaskRename(processId: string, taskDefinitionId: string | undefined) {
+    const key = processTaskDefinitionKey(processId, taskDefinitionId);
+    const update = useProcessTaskDefinitionUpdate(key);
+    const saving = useIsMutating({ mutationKey: key, exact: true }) > 0;
+    return {
+        saving,
+        rename: async (text: string) => {
+            if (!taskDefinitionId) return;
+            await update.mutateAsync({ processId, taskDefinitionId, text });
+        }
+    };
 }

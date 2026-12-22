@@ -9,14 +9,14 @@ import { Row } from '@signalco/ui-primitives/Row';
 import { Link } from '@signalco/ui-primitives/Link';
 import { cx } from '@signalco/ui-primitives/cx';
 import { Empty, FileText } from '@signalco/ui-icons';
-import { TypographyEditable } from '@signalco/ui/TypographyEditable';
 import { Loadable } from '@signalco/ui/Loadable';
 import { useSearchParam } from '@signalco/hooks/useSearchParam';
+import { RenameTitle } from '../../shared/RenameTitle';
 import { TypographyDocumentName } from '../documents/TypographyDocumentName';
 import { EditorSkeleton } from '../documents/editor/EditorSkeleton';
 import { DocumentSharedWithIndicator } from '../documents/DocumentSharedWithIndicator';
 import { KnownPages } from '../../../src/knownPages';
-import { useProcessTaskDefinitionUpdate } from '../../../src/hooks/useProcessTaskDefinitionUpdate';
+import { useTaskRename } from '../../../src/hooks/useProcessTaskDefinitionUpdate';
 import { useProcessTaskDefinition } from '../../../src/hooks/useProcessTaskDefinition';
 import TaskDetailsTypePicker from './TaskDetailsTypePicker';
 import { TaskDetailsToolbar } from './TaskDetailsToolbar';
@@ -32,16 +32,7 @@ export function TaskDetails({ processId, editable }: TaskDetailsProps) {
     const [selectedTaskId] = useSearchParam('task');
     const { data: taskDefinition, isLoading: taskDefinitionIsLoading, error: taskDefinitionError } = useProcessTaskDefinition(processId, selectedTaskId);
 
-    const taskDefinitionUpdate = useProcessTaskDefinitionUpdate();
-    const handleHeaderChange = async (text: string) => {
-        if (selectedTaskId) {
-            await taskDefinitionUpdate.mutateAsync({
-                processId,
-                taskDefinitionId: selectedTaskId,
-                text
-            });
-        }
-    }
+    const { rename, saving: renaming } = useTaskRename(processId, selectedTaskId);
     const headerOrDefault = taskDefinition?.text ?? '';
     const hasHeader = headerOrDefault.length > 0;
     const header = hasHeader ? headerOrDefault : 'No description';
@@ -86,13 +77,16 @@ export function TaskDetails({ processId, editable }: TaskDetailsProps) {
                         </>
                     )}>
                     <Stack className={'px-[62px]'}>
-                        {editable ? (
-                            <TypographyEditable
+                        {editable && taskDefinition ? (
+                            <RenameTitle
+                                key={selectedTaskId}
                                 level="h2"
+                                label="Task heading"
+                                value={headerOrDefault}
+                                placeholder="No description"
+                                disabled={renaming}
                                 className={cx(!hasHeader && 'text-muted-foreground hover:text-foreground')}
-                                onChange={handleHeaderChange}>
-                                {header}
-                            </TypographyEditable>
+                                onSave={rename} />
                         ) : (
                             <Typography level="h2">{header}</Typography>
                         )}
