@@ -63,8 +63,6 @@ Some parts of this projects are licensed under (MIT license). These licenses are
 
 If you encounter project, package or application that doesn't have license specified, threat it like it's licensed under [GNU AFFERO GENERAL PUBLIC LICENSE Version 3](LICENSE) and please let us know so we can adjust the licensing (maybe it should be MIT).
 
-[![FOSSA Status](https://app.fossa.com/api/projects/git%2Bgithub.com%2Fsignalco-io%2Fsignalco.svg?type=large&issueType=license)](https://app.fossa.com/projects/git%2Bgithub.com%2Fsignalco-io%2Fsignalco?ref=badge_large&issueType=license)
-
 ## Sponsors ✨
 
 Many thanks to our sponsors!
