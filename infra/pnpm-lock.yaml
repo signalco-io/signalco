@@ -33,11 +33,11 @@ importers:
         specifier: 4.11.2
         version: 4.11.2(ts-node@7.0.1)(typescript@5.9.3)
       '@pulumi/pulumi':
-        specifier: 3.282.0
-        version: 3.282.0(ts-node@7.0.1)(typescript@5.9.3)
+        specifier: 3.283.0
+        version: 3.283.0(ts-node@7.0.1)(typescript@5.9.3)
       '@pulumi/random':
-        specifier: 4.21.6
-        version: 4.21.6(ts-node@7.0.1)(typescript@5.9.3)
+        specifier: 4.21.7
+        version: 4.21.7(ts-node@7.0.1)(typescript@5.9.3)
       '@pulumiverse/vercel':
         specifier: 3.15.1
         version: 3.15.1(ts-node@7.0.1)(typescript@5.9.3)
@@ -67,8 +67,8 @@ importers:
         specifier: 4.11.2
         version: 4.11.2(ts-node@7.0.1)(typescript@5.9.3)
       '@pulumi/pulumi':
-        specifier: 3.282.0
-        version: 3.282.0(ts-node@7.0.1)(typescript@5.9.3)
+        specifier: 3.283.0
+        version: 3.283.0(ts-node@7.0.1)(typescript@5.9.3)
       '@pulumiverse/vercel':
         specifier: 3.15.1
         version: 3.15.1(ts-node@7.0.1)(typescript@5.9.3)
@@ -104,8 +104,8 @@ importers:
         specifier: 4.11.2
         version: 4.11.2(ts-node@7.0.1)(typescript@5.9.3)
       '@pulumi/pulumi':
-        specifier: 3.282.0
-        version: 3.282.0(ts-node@7.0.1)(typescript@5.9.3)
+        specifier: 3.283.0
+        version: 3.283.0(ts-node@7.0.1)(typescript@5.9.3)
       '@pulumiverse/vercel':
         specifier: 3.15.1
         version: 3.15.1(ts-node@7.0.1)(typescript@5.9.3)
@@ -141,8 +141,8 @@ importers:
         specifier: 4.11.2
         version: 4.11.2(ts-node@7.0.1)(typescript@5.9.3)
       '@pulumi/pulumi':
-        specifier: 3.282.0
-        version: 3.282.0(ts-node@7.0.1)(typescript@5.9.3)
+        specifier: 3.283.0
+        version: 3.283.0(ts-node@7.0.1)(typescript@5.9.3)
       '@pulumiverse/vercel':
         specifier: 3.15.1
         version: 3.15.1(ts-node@7.0.1)(typescript@5.9.3)
@@ -172,8 +172,8 @@ importers:
         specifier: 4.11.2
         version: 4.11.2(ts-node@7.0.1)(typescript@5.9.3)
       '@pulumi/pulumi':
-        specifier: 3.282.0
-        version: 3.282.0(ts-node@7.0.1)(typescript@5.9.3)
+        specifier: 3.283.0
+        version: 3.283.0(ts-node@7.0.1)(typescript@5.9.3)
       '@pulumiverse/vercel':
         specifier: 3.15.1
         version: 3.15.1(ts-node@7.0.1)(typescript@5.9.3)
@@ -209,8 +209,8 @@ importers:
         specifier: 4.11.2
         version: 4.11.2(ts-node@7.0.1)(typescript@5.9.3)
       '@pulumi/pulumi':
-        specifier: 3.282.0
-        version: 3.282.0(ts-node@7.0.1)(typescript@5.9.3)
+        specifier: 3.283.0
+        version: 3.283.0(ts-node@7.0.1)(typescript@5.9.3)
       '@pulumiverse/vercel':
         specifier: 3.15.1
         version: 3.15.1(ts-node@7.0.1)(typescript@5.9.3)
@@ -598,8 +598,8 @@ packages:
   '@pulumi/docker@4.11.2':
     resolution: {integrity: sha512-mm8Uscb/3S7OieYyg1E/vvFx3OS4bAkZvtFvi1yTqYda9NbnYOMbJi7a5fU5xB0N0Kd/uliS8olJ/e6nnvVVPg==}
 
-  '@pulumi/pulumi@3.282.0':
-    resolution: {integrity: sha512-RE9CYuOLB7dcOL5qxHf2Ji8+xPp5DMfF7hGCSiZG29IVysYRij0fGzbmjqGf2Ckf4ZkTaknEgRzB81ErOAWI2Q==}
+  '@pulumi/pulumi@3.283.0':
+    resolution: {integrity: sha512-AZZvc4MjSS2YoMpROdXl8nt5qYaFzZ39IMLMXMD5srLivckuS2LgQUIysgfqDs1t1scgtDRHGaAjLfvt3ZslXw==}
     engines: {node: '>=22'}
     peerDependencies:
       ts-node: '>= 7.0.1 < 12'
@@ -610,8 +610,8 @@ packages:
       typescript:
         optional: true
 
-  '@pulumi/random@4.21.6':
-    resolution: {integrity: sha512-HsWUATAcKxceBcvNzPIdkC7sXyWWiGZmd/y4eZKF5nSAwCgpOPReZ+LLFbkl2bvKGHc3nNX5vIM84YU2dpSD1Q==}
+  '@pulumi/random@4.21.7':
+    resolution: {integrity: sha512-WbHoRxQZRmNSITPPMmwbIK/Iap7tYlISywQUWyoulVdaAn3l6P49iM1lpQsuhrJsJHSeQJ7J1+ofujTgqgDKIA==}
 
   '@pulumiverse/vercel@3.15.1':
     resolution: {integrity: sha512-2Dp22sWr6dJy+GUHICSdA9ECObSFZJ+nb3IibXoUmhSQzpDjlqYC1QWUEIdYYT/j3FgdwrmrdWanZ5iQio+kNA==}
@@ -1325,7 +1325,7 @@ snapshots:
 
   '@checkly/pulumi@2.14.0(ts-node@7.0.1)(typescript@5.9.3)':
     dependencies:
-      '@pulumi/pulumi': 3.282.0(ts-node@7.0.1)(typescript@5.9.3)
+      '@pulumi/pulumi': 3.283.0(ts-node@7.0.1)(typescript@5.9.3)
     transitivePeerDependencies:
       - supports-color
       - ts-node
@@ -1613,7 +1613,7 @@ snapshots:
 
   '@pulumi/azure-native@3.32.2(ts-node@7.0.1)(typescript@5.9.3)':
     dependencies:
-      '@pulumi/pulumi': 3.282.0(ts-node@7.0.1)(typescript@5.9.3)
+      '@pulumi/pulumi': 3.283.0(ts-node@7.0.1)(typescript@5.9.3)
     transitivePeerDependencies:
       - supports-color
       - ts-node
@@ -1621,7 +1621,7 @@ snapshots:
 
   '@pulumi/cloudflare@6.25.0(ts-node@7.0.1)(typescript@5.9.3)':
     dependencies:
-      '@pulumi/pulumi': 3.282.0(ts-node@7.0.1)(typescript@5.9.3)
+      '@pulumi/pulumi': 3.283.0(ts-node@7.0.1)(typescript@5.9.3)
     transitivePeerDependencies:
       - supports-color
       - ts-node
@@ -1629,7 +1629,7 @@ snapshots:
 
   '@pulumi/command@1.3.0(ts-node@7.0.1)(typescript@5.9.3)':
     dependencies:
-      '@pulumi/pulumi': 3.282.0(ts-node@7.0.1)(typescript@5.9.3)
+      '@pulumi/pulumi': 3.283.0(ts-node@7.0.1)(typescript@5.9.3)
     transitivePeerDependencies:
       - supports-color
       - ts-node
@@ -1637,14 +1637,14 @@ snapshots:
 
   '@pulumi/docker@4.11.2(ts-node@7.0.1)(typescript@5.9.3)':
     dependencies:
-      '@pulumi/pulumi': 3.282.0(ts-node@7.0.1)(typescript@5.9.3)
+      '@pulumi/pulumi': 3.283.0(ts-node@7.0.1)(typescript@5.9.3)
       semver: 5.7.2
     transitivePeerDependencies:
       - supports-color
       - ts-node
       - typescript
 
-  '@pulumi/pulumi@3.282.0(ts-node@7.0.1)(typescript@5.9.3)':
+  '@pulumi/pulumi@3.283.0(ts-node@7.0.1)(typescript@5.9.3)':
     dependencies:
       '@grpc/grpc-js': 1.14.7
       '@logdna/tail-file': 2.2.0
@@ -1676,9 +1676,9 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  '@pulumi/random@4.21.6(ts-node@7.0.1)(typescript@5.9.3)':
+  '@pulumi/random@4.21.7(ts-node@7.0.1)(typescript@5.9.3)':
     dependencies:
-      '@pulumi/pulumi': 3.282.0(ts-node@7.0.1)(typescript@5.9.3)
+      '@pulumi/pulumi': 3.283.0(ts-node@7.0.1)(typescript@5.9.3)
     transitivePeerDependencies:
       - supports-color
       - ts-node
@@ -1686,7 +1686,7 @@ snapshots:
 
   '@pulumiverse/vercel@3.15.1(ts-node@7.0.1)(typescript@5.9.3)':
     dependencies:
-      '@pulumi/pulumi': 3.282.0(ts-node@7.0.1)(typescript@5.9.3)
+      '@pulumi/pulumi': 3.283.0(ts-node@7.0.1)(typescript@5.9.3)
     transitivePeerDependencies:
       - supports-color
       - ts-node
