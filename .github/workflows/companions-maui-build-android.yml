@@ -49,7 +49,7 @@ jobs:
         # Delete output directory
         rm -r "artifacts"
     - name: Upload artifacts
-      uses: actions/upload-artifact@v5
+      uses: actions/upload-artifact@v7
       with:
         name: "artifact-${{ matrix.configuration }}"
         path: "companions/maui/companion-maui-android-${{ matrix.configuration }}.zip"
