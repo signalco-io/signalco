@@ -1,35 +1,24 @@
 'use client';
 
-import { useEffect } from 'react';
-import { Typography } from '@signalco/ui-primitives/Typography';
-import { Stack } from '@signalco/ui-primitives/Stack';
-import { Row } from '@signalco/ui-primitives/Row';
-import { Button } from '@signalco/ui-primitives/Button';
-import { NavigatingButton } from '@signalco/ui/NavigatingButton';
+import Link from 'next/link';
+import { SiteNav } from '../components/pages/SiteNav';
+import { PageHeader } from '../components/pages/PageHeader';
+import { Container } from '@signalco/ui-primitives/Container';
 
-type RootErrorProps = {
-    error: Error;
-    reset: () => void;
-};
-
-export default function RootError({ error, reset }: RootErrorProps) {
-    useEffect(() => {
-        // Log the error to an error reporting service
-        console.error(error);
-    }, [error]);
-
+export default function RootError({ reset }: { reset: () => void }) {
     return (
-        <Stack alignItems="center" justifyContent="center" style={{ minHeight: '50vh' }}>
-            <Row justifyContent="center">
-                <Stack spacing={2} alignItems="start">
-                    <Typography level="h1">Page not found</Typography>
-                    <Typography>{'Can\'t find find what you\'re looking for...'}</Typography>
-                    <Row spacing={1}>
-                        <Button onClick={() => reset()}>Try again...</Button>
-                        <NavigatingButton href="/">signalco home</NavigatingButton>
-                    </Row>
-                </Stack>
-            </Row>
-        </Stack>
-    )
+        <>
+            <SiteNav />
+            <main className="py-12">
+                <Container>
+                    <PageHeader title="Unable to load this page" description="Try again or return to the homepage.">
+                        <div className="mt-6 flex items-center gap-5">
+                            <button type="button" className="site-button" onClick={reset}>Try again</button>
+                            <Link className="text-sm underline" href="/">Back to Signalco</Link>
+                        </div>
+                    </PageHeader>
+                </Container>
+            </main>
+        </>
+    );
 }

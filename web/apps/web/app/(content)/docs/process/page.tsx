@@ -1,19 +1,19 @@
-export default function ProcessPage() {
+import { PageHeader } from '../../../../components/pages/PageHeader';
+
+export const metadata = { title: 'Process configuration | Signalco' };
+
+export default function Page() {
     return (
-        <main>
-            <h1>Processes Configuration</h1>
-            <h2>Shared</h2>
-            <p>Shared part of configuration is <code>version</code> and <code>type</code>. This part will remain unchanged through versions and when new type of configurations are introduced.</p>
-            <pre><code className="language-json">
-                {'{'}
-                &quot;version&quot;: &quot;1.0.0&quot;,
-                &quot;type&quot;: &quot;basic&quot;
-                {'}'}
-            </code></pre>
-            <h2>Versions</h2>
-            <h3>Version 1.0.0</h3>
-            <h4>Type: Basic</h4>
-            <pre><code className="language-json"></code></pre>
-        </main>
-    )
+        <div className="space-y-12">
+            <PageHeader title="Process configuration" description="Identify the format of a process before reading its settings." />
+            <article className="site-article prose dark:prose-invert">
+                <h2>Shared fields</h2>
+                <p>Every process configuration includes a <code>version</code> and a <code>type</code>. These field names stay the same across versions and configuration types.</p>
+                <h2>Basic configuration</h2>
+                <p>This example shows the shared fields for version 1.0.0 of the basic type.</p>
+                <pre tabIndex={0}><code className="language-json">{JSON.stringify({ version: '1.0.0', type: 'basic' }, null, 2)}</code></pre>
+                <a href="/features/processes">Explore triggers, conditions and actions</a>
+            </article>
+        </div>
+    );
 }

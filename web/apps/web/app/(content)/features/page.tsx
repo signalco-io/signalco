@@ -1,11 +1,15 @@
-import { Stack } from '@signalco/ui-primitives/Stack';
-import { Link } from '@signalco/ui-primitives/Link';
+import { PageHeader } from '../../../components/pages/PageHeader';
+import { FeatureCards } from '../../../components/pages/Cards';
+import CtaSection from '../../../components/pages/CtaSection';
 
-export default function FeaturesPage() {
+export const metadata = { title: 'Features | Signalco' };
+
+export default function Page() {
     return (
-        <Stack spacing={1}>
-            <Link href="/features/spaces">Spaces</Link>
-            <Link href="/features/processes">Processes</Link>
-        </Stack>
+        <div className="space-y-12">
+            <PageHeader title="Features" description="Bring your devices and apps together, control them from one place and automate everyday tasks." />
+            <FeatureCards />
+            <CtaSection />
+        </div>
     );
 }

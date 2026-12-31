@@ -1,3 +1,4 @@
+import { PageHeader } from '../../../components/pages/PageHeader';
 import type { Metadata } from 'next';
 import { Globe, Lock } from '@signalco/ui-icons';
 import { Platforms } from './Platforms';
@@ -25,40 +26,10 @@ const apis = [
 
 const packages = ['ui-primitives', 'ui-themes-minimal', 'ui-themes-minimal-app', 'ui-icons', 'hooks', 'js'];
 
-function SignalWave() {
-    return (
-        <svg aria-hidden="true" viewBox="0 0 760 180" fill="none"
-            className="absolute right-0 top-1/2 hidden w-[calc(100%-24rem)] max-w-[63%] -translate-y-1/2 opacity-50 md:block dark:opacity-70">
-            <defs>
-                <linearGradient id="wave-ink">
-                    <stop stopColor="currentColor" stopOpacity="0" />
-                    <stop offset="0.35" stopColor="currentColor" stopOpacity="0.5" />
-                    <stop offset="0.7" stopColor="currentColor" />
-                    <stop offset="1" stopColor="currentColor" stopOpacity="0" />
-                </linearGradient>
-            </defs>
-            <g stroke="url(#wave-ink)" strokeWidth="1.8" strokeLinecap="round" strokeDasharray="0.1 5">
-                {Array.from({ length: 28 }, (_, i) => (
-                    <path key={i} d={`M0 ${90 + i}
-                        C130 ${-45 + i * 6} 190 ${235 - i * 6} 345 ${111 - i * 2}
-                        S520 ${22 + i * 6} 610 ${86 + i * 2}
-                        S710 ${40 + i} 760 ${78 - i}`} />
-                ))}
-            </g>
-        </svg>
-    );
-}
-
 export default function ProductsPage() {
     return (
         <div className="space-y-10 pb-4 md:space-y-12">
-            <header className="relative md:py-5">
-                <SignalWave />
-                <h1 className="text-5xl font-semibold tracking-[-0.05em] text-primary md:text-6xl">Products</h1>
-                <p className="mt-4 text-pretty text-slate-600 md:text-lg dark:text-neutral-400">
-                    Platforms, APIs, and packages by Signalco.
-                </p>
-            </header>
+            <PageHeader title="Products" description="Platforms, APIs, and packages by Signalco." />
             <Platforms />
             <section aria-labelledby="apis">
                 <SectionHeading id="apis" count={apis.length}>APIs</SectionHeading>

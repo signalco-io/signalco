@@ -1,6 +1,8 @@
+export const metadata = { title: 'Cookie Policy | Signalco' };
+
 export default function CookiePolicy() {
     return (
-        <article className="prose mx-auto mt-12 max-w-3xl">
+        <article className="site-article prose dark:prose-invert lg:prose-lg">
             <h1 id="cookie-policy">Cookie Policy</h1>
             <p>We use cookies to help improve your experience of our website at <a href="https://www.signalco.io">https://www.signalco.io</a>. This cookie policy is part of Signalco&#39;s privacy policy. It covers the use of cookies between your device and our site.</p>
             <p>We also provide basic information on third-party services we may use, who may also use cookies as part of their service. This policy does not cover their cookies.</p>

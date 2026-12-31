@@ -1,6 +1,8 @@
+export const metadata = { title: 'Service Level Agreement | Signalco' };
+
 export default function Sla() {
     return (
-        <article className="prose mx-auto mt-12 max-w-3xl">
+        <article className="site-article prose dark:prose-invert lg:prose-lg">
             <h1 id="service-level-agreement">Service Level Agreement</h1>
             <h3 id="services-availability">Services Availability</h3>
             <p>Signalco (&quot;Signalco&quot;, &quot;we&quot;, &quot;us&quot; and/or &quot;our&quot;) will use commercially reasonable

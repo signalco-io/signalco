@@ -22,14 +22,12 @@ const nextConfig = {
             }
         ]
     },
-    experimental: {
-        reactCompiler: true
-    },
+    reactCompiler: true,
     async headers() {
         return [{
             source: '/(.*)',
             headers: createSecureHeaders(combineSecureHeaders(
-                ['www.signalco.io', 'www.signalco.dev'],
+                ['www.signalco.io'],
                 true,
                 isDevelopment,
                 [

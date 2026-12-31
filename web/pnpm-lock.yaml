@@ -9,8 +9,8 @@ importers:
   .:
     devDependencies:
       turbo:
-        specifier: 2.11.17
-        version: 2.11.17
+        specifier: 2.11.19
+        version: 2.11.19
 
   apps/app:
     dependencies:
@@ -638,7 +638,7 @@ importers:
         version: 1.96.0(@types/react@19.3.4)(react@19.3.1)
       next:
         specifier: 16.5.3
-        version: 16.5.3(@playwright/test@1.66.1)(@types/node@26.6.12)(babel-plugin-react-compiler@19.1.0-rc.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.109.0)
+        version: 16.5.3(@babel/core@7.29.7)(@playwright/test@1.66.1)(@types/node@26.6.12)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.109.0)
       react:
         specifier: 19.3.1
         version: 19.3.1
@@ -781,7 +781,7 @@ importers:
         version: link:../../packages/ui-themes-minimal
       next:
         specifier: 16.5.3
-        version: 16.5.3(@babel/core@7.29.7)(@playwright/test@1.66.1)(@types/node@26.6.12)(babel-plugin-react-compiler@19.1.0-rc.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.109.0)
+        version: 16.5.3(@babel/core@7.29.7)(@playwright/test@1.66.1)(@types/node@26.6.12)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.109.0)
       react:
         specifier: 19.3.1
         version: 19.3.1
@@ -803,7 +803,7 @@ importers:
         version: 10.6.11(@types/react@19.3.4)(react@19.3.1)(storybook@10.6.11(@types/react@19.3.4)(prettier@3.5.3)(react@19.3.1))
       '@storybook/addon-styling-webpack':
         specifier: 2.0.0
-        version: 2.0.0(storybook@10.6.11(@types/react@19.3.4)(prettier@3.5.3)(react@19.3.1))(webpack@5.94.0(@swc/core@1.7.22(@swc/helpers@0.5.24))(postcss@8.5.35))
+        version: 2.0.0(storybook@10.6.11(@types/react@19.3.4)(prettier@3.5.3)(react@19.3.1))(webpack@5.94.0(@swc/core@1.7.22(@swc/helpers@0.5.24))(lightningcss@1.33.0)(postcss@8.5.35))
       '@storybook/addon-themes':
         specifier: 10.6.11
         version: 10.6.11(storybook@10.6.11(@types/react@19.3.4)(prettier@3.5.3)(react@19.3.1))
@@ -812,7 +812,7 @@ importers:
         version: 10.6.11(@vitest/browser@4.1.12)(react@19.3.1)(storybook@10.6.11(@types/react@19.3.4)(prettier@3.5.3)(react@19.3.1))(vitest@4.1.12)
       '@storybook/nextjs':
         specifier: 10.6.11
-        version: 10.6.11(@swc/core@1.7.22(@swc/helpers@0.5.24))(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(next@16.5.3(@babel/core@7.29.7)(@playwright/test@1.66.1)(@types/node@26.6.12)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.109.0))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.109.0)(storybook@10.6.11(@types/react@19.3.4)(prettier@3.5.3)(react@19.3.1))(type-fest@4.41.0)(typescript@5.9.3)(webpack-hot-middleware@2.26.1)(webpack@5.94.0(@swc/core@1.7.22(@swc/helpers@0.5.24))(postcss@8.5.35))
+        version: 10.6.11(@swc/core@1.7.22(@swc/helpers@0.5.24))(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(lightningcss@1.33.0)(next@16.5.3(@babel/core@7.29.7)(@playwright/test@1.66.1)(@types/node@26.6.12)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.109.0))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.109.0)(storybook@10.6.11(@types/react@19.3.4)(prettier@3.5.3)(react@19.3.1))(type-fest@4.41.0)(typescript@5.9.3)(webpack-hot-middleware@2.26.1)(webpack@5.94.0(@swc/core@1.7.22(@swc/helpers@0.5.24))(lightningcss@1.33.0)(postcss@8.5.35))
       '@types/react':
         specifier: 19.3.4
         version: 19.3.4
@@ -821,7 +821,7 @@ importers:
         version: 19.3.0(@types/react@19.3.4)
       '@vitest/browser':
         specifier: 4.1.12
-        version: 4.1.12(msw@2.7.0(@types/node@26.6.12)(typescript@5.9.3))(vite@6.3.4(@types/node@26.6.12)(jiti@2.6.1)(sass@1.109.0)(terser@5.44.0)(tsx@4.23.16)(yaml@2.5.0))(vitest@4.1.12)
+        version: 4.1.12(msw@2.7.0(@types/node@26.6.12)(typescript@5.9.3))(vite@6.3.4(@types/node@26.6.12)(jiti@2.7.0)(lightningcss@1.33.0)(sass@1.109.0)(terser@5.44.0)(tsx@4.23.16)(yaml@2.5.0))(vitest@4.1.12)
       '@vitest/coverage-v8':
         specifier: 4.1.12
         version: 4.1.12(@vitest/browser@4.1.12)(vitest@4.1.12)
@@ -830,7 +830,7 @@ importers:
         version: 10.7.1(postcss@8.5.35)
       css-loader:
         specifier: 7.1.5
-        version: 7.1.5(webpack@5.94.0(@swc/core@1.7.22(@swc/helpers@0.5.24))(postcss@8.5.35))
+        version: 7.1.5(webpack@5.94.0(@swc/core@1.7.22(@swc/helpers@0.5.24))(lightningcss@1.33.0)(postcss@8.5.35))
       playwright:
         specifier: 1.66.1
         version: 1.66.1
@@ -839,7 +839,7 @@ importers:
         version: 8.5.35
       postcss-loader:
         specifier: 8.2.2
-        version: 8.2.2(postcss@8.5.35)(typescript@5.9.3)(webpack@5.94.0(@swc/core@1.7.22(@swc/helpers@0.5.24))(postcss@8.5.35))
+        version: 8.2.2(postcss@8.5.35)(typescript@5.9.3)(webpack@5.94.0(@swc/core@1.7.22(@swc/helpers@0.5.24))(lightningcss@1.33.0)(postcss@8.5.35))
       rimraf:
         specifier: 6.1.6
         version: 6.1.6
@@ -848,16 +848,16 @@ importers:
         version: 1.109.0
       sass-loader:
         specifier: 16.0.8
-        version: 16.0.8(sass@1.109.0)(webpack@5.94.0(@swc/core@1.7.22(@swc/helpers@0.5.24))(postcss@8.5.35))
+        version: 16.0.8(sass@1.109.0)(webpack@5.94.0(@swc/core@1.7.22(@swc/helpers@0.5.24))(lightningcss@1.33.0)(postcss@8.5.35))
       storybook:
         specifier: 10.6.11
         version: 10.6.11(@types/react@19.3.4)(prettier@3.5.3)(react@19.3.1)
       storybook-addon-swc:
         specifier: 1.2.0
-        version: 1.2.0(@swc/core@1.7.22(@swc/helpers@0.5.24))(terser-webpack-plugin@5.6.1(@swc/core@1.7.22(@swc/helpers@0.5.24))(postcss@8.5.35)(webpack@5.94.0(@swc/core@1.7.22(@swc/helpers@0.5.24))(postcss@8.5.35)))(webpack@5.94.0(@swc/core@1.7.22(@swc/helpers@0.5.24))(postcss@8.5.35))
+        version: 1.2.0(@swc/core@1.7.22(@swc/helpers@0.5.24))(terser-webpack-plugin@5.6.1(@swc/core@1.7.22(@swc/helpers@0.5.24))(lightningcss@1.33.0)(postcss@8.5.35)(webpack@5.94.0(@swc/core@1.7.22(@swc/helpers@0.5.24))(lightningcss@1.33.0)(postcss@8.5.35)))(webpack@5.94.0(@swc/core@1.7.22(@swc/helpers@0.5.24))(lightningcss@1.33.0)(postcss@8.5.35))
       style-loader:
         specifier: 4.0.0
-        version: 4.0.0(webpack@5.94.0(@swc/core@1.7.22(@swc/helpers@0.5.24))(postcss@8.5.35))
+        version: 4.0.0(webpack@5.94.0(@swc/core@1.7.22(@swc/helpers@0.5.24))(lightningcss@1.33.0)(postcss@8.5.35))
       styled-jsx:
         specifier: 5.1.7
         version: 5.1.7(@babel/core@7.29.7)(react@19.3.1)
@@ -872,7 +872,7 @@ importers:
         version: 5.9.3
       vitest:
         specifier: 4.1.12
-        version: 4.1.12(@types/node@26.6.12)(@vitest/coverage-v8@4.1.12)(msw@2.7.0(@types/node@26.6.12)(typescript@5.9.3))(vite@6.3.4(@types/node@26.6.12)(jiti@2.6.1)(sass@1.109.0)(terser@5.44.0)(tsx@4.23.16)(yaml@2.5.0))
+        version: 4.1.12(@types/node@26.6.12)(@vitest/coverage-v8@4.1.12)(msw@2.7.0(@types/node@26.6.12)(typescript@5.9.3))(vite@6.3.4(@types/node@26.6.12)(jiti@2.7.0)(lightningcss@1.33.0)(sass@1.109.0)(terser@5.44.0)(tsx@4.23.16)(yaml@2.5.0))
 
   apps/web:
     dependencies:
@@ -894,12 +894,6 @@ importers:
       '@reactflow/core':
         specifier: 11.11.4
         version: 11.11.4(@types/react@19.3.4)(immer@11.2.9)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      '@signalco/cms-components-marketing':
-        specifier: workspace:*
-        version: link:../../packages/cms-components-marketing
-      '@signalco/cms-core':
-        specifier: workspace:*
-        version: link:../../packages/cms-core
       '@signalco/data':
         specifier: workspace:*
         version: link:../../packages/data
@@ -921,18 +915,18 @@ importers:
       '@signalco/ui-themes-minimal':
         specifier: workspace:*
         version: link:../../packages/ui-themes-minimal
+      '@tailwindcss/postcss':
+        specifier: 4.3.5
+        version: 4.3.5
       '@tailwindcss/typography':
         specifier: 0.5.20
-        version: 0.5.20(tailwindcss@3.4.19(tsx@4.23.16)(yaml@2.5.0))
+        version: 0.5.20(tailwindcss@4.3.5)
       '@vercel/analytics':
         specifier: 1.6.1
-        version: 1.6.1(next@16.5.3(@babel/core@7.29.7)(@playwright/test@1.66.1)(@types/node@26.6.12)(babel-plugin-react-compiler@19.1.0-rc.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.109.0))(react@19.3.1)
-      autoprefixer:
-        specifier: 10.7.1
-        version: 10.7.1(postcss@8.5.35)
+        version: 1.6.1(next@16.5.3(@babel/core@7.29.7)(@playwright/test@1.66.1)(@types/node@26.6.12)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.109.0))(react@19.3.1)
       next:
         specifier: 16.5.3
-        version: 16.5.3(@babel/core@7.29.7)(@playwright/test@1.66.1)(@types/node@26.6.12)(babel-plugin-react-compiler@19.1.0-rc.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.109.0)
+        version: 16.5.3(@babel/core@7.29.7)(@playwright/test@1.66.1)(@types/node@26.6.12)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.109.0)
       next-secure-headers:
         specifier: 2.2.0
         version: 2.2.0
@@ -952,11 +946,11 @@ importers:
         specifier: 0.35.6
         version: 0.35.6(@types/node@26.6.12)
       tailwindcss:
-        specifier: 3.4.19
-        version: 3.4.19(tsx@4.23.16)(yaml@2.5.0)
+        specifier: 4.3.5
+        version: 4.3.5
       tailwindcss-animate:
         specifier: 1.0.7
-        version: 1.0.7(tailwindcss@3.4.19(tsx@4.23.16)(yaml@2.5.0))
+        version: 1.0.7(tailwindcss@4.3.5)
     devDependencies:
       '@axe-core/playwright':
         specifier: 4.14.1
@@ -986,14 +980,14 @@ importers:
         specifier: 10.1.1
         version: 10.1.1(@babel/core@7.29.7)(webpack@5.94.0(postcss@8.5.35))
       babel-plugin-react-compiler:
-        specifier: 19.1.0-rc.3
-        version: 19.1.0-rc.3
+        specifier: 1.0.0
+        version: 1.0.0
       colorette:
         specifier: 2.0.20
         version: 2.0.20
       next-sitemap:
         specifier: 4.2.3
-        version: 4.2.3(next@16.5.3(@babel/core@7.29.7)(@playwright/test@1.66.1)(@types/node@26.6.12)(babel-plugin-react-compiler@19.1.0-rc.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.109.0))
+        version: 4.2.3(next@16.5.3(@babel/core@7.29.7)(@playwright/test@1.66.1)(@types/node@26.6.12)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.109.0))
       openapi-types:
         specifier: 12.1.3
         version: 12.1.3
@@ -1190,7 +1184,7 @@ importers:
         version: 19.3.0(@types/react@19.3.4)
       next:
         specifier: 16.5.3
-        version: 16.5.3(@playwright/test@1.66.1)(@types/node@26.6.12)(babel-plugin-react-compiler@19.1.0-rc.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.109.0)
+        version: 16.5.3(@babel/core@7.29.7)(@playwright/test@1.66.1)(@types/node@26.6.12)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.109.0)
       react:
         specifier: 19.3.1
         version: 19.3.1
@@ -1199,7 +1193,7 @@ importers:
         version: 19.3.1(react@19.3.1)
       tsup:
         specifier: 8.5.1
-        version: 8.5.1(@microsoft/api-extractor@7.61.2(@types/node@26.6.12))(@swc/core@1.7.22(@swc/helpers@0.5.24))(jiti@2.6.1)(postcss@8.5.35)(tsx@4.23.16)(typescript@5.9.3)(yaml@2.5.0)
+        version: 8.5.1(@microsoft/api-extractor@7.61.2(@types/node@26.6.12))(@swc/core@1.7.22(@swc/helpers@0.5.24))(jiti@2.7.0)(postcss@8.5.35)(tsx@4.23.16)(typescript@5.9.3)(yaml@2.5.0)
       typescript:
         specifier: 5.9.3
         version: 5.9.3
@@ -1226,7 +1220,7 @@ importers:
         version: 6.3.1
       next:
         specifier: 16.5.3
-        version: 16.5.3(@playwright/test@1.66.1)(@types/node@26.6.12)(babel-plugin-react-compiler@19.1.0-rc.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.109.0)
+        version: 16.5.3(@babel/core@7.29.7)(@playwright/test@1.66.1)(@types/node@26.6.12)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.109.0)
       react:
         specifier: 19.3.1
         version: 19.3.1
@@ -1235,7 +1229,7 @@ importers:
         version: 19.3.1(react@19.3.1)
       tsup:
         specifier: 8.5.1
-        version: 8.5.1(@microsoft/api-extractor@7.61.2(@types/node@26.6.12))(@swc/core@1.7.22(@swc/helpers@0.5.24))(jiti@2.6.1)(postcss@8.5.35)(tsx@4.23.16)(typescript@5.9.3)(yaml@2.5.0)
+        version: 8.5.1(@microsoft/api-extractor@7.61.2(@types/node@26.6.12))(@swc/core@1.7.22(@swc/helpers@0.5.24))(jiti@2.7.0)(postcss@8.5.35)(tsx@4.23.16)(typescript@5.9.3)(yaml@2.5.0)
       typescript:
         specifier: 5.9.3
         version: 5.9.3
@@ -1277,7 +1271,7 @@ importers:
         version: 19.3.1(react@19.3.1)
       tsup:
         specifier: 8.5.1
-        version: 8.5.1(@microsoft/api-extractor@7.61.2(@types/node@26.6.12))(@swc/core@1.7.22(@swc/helpers@0.5.24))(jiti@2.6.1)(postcss@8.5.35)(tsx@4.23.16)(typescript@5.9.3)(yaml@2.5.0)
+        version: 8.5.1(@microsoft/api-extractor@7.61.2(@types/node@26.6.12))(@swc/core@1.7.22(@swc/helpers@0.5.24))(jiti@2.7.0)(postcss@8.5.35)(tsx@4.23.16)(typescript@5.9.3)(yaml@2.5.0)
       typescript:
         specifier: 5.9.3
         version: 5.9.3
@@ -1313,7 +1307,7 @@ importers:
         version: 19.3.1(react@19.3.1)
       tsup:
         specifier: 8.5.1
-        version: 8.5.1(@microsoft/api-extractor@7.61.2(@types/node@26.6.12))(@swc/core@1.7.22(@swc/helpers@0.5.24))(jiti@2.6.1)(postcss@8.5.35)(tsx@4.23.16)(typescript@5.9.3)(yaml@2.5.0)
+        version: 8.5.1(@microsoft/api-extractor@7.61.2(@types/node@26.6.12))(@swc/core@1.7.22(@swc/helpers@0.5.24))(jiti@2.7.0)(postcss@8.5.35)(tsx@4.23.16)(typescript@5.9.3)(yaml@2.5.0)
       typescript:
         specifier: 5.9.3
         version: 5.9.3
@@ -1368,7 +1362,7 @@ importers:
         version: 19.3.4
       next:
         specifier: 16.5.3
-        version: 16.5.3(@playwright/test@1.66.1)(@types/node@26.6.12)(babel-plugin-react-compiler@19.1.0-rc.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.109.0)
+        version: 16.5.3(@babel/core@7.29.7)(@playwright/test@1.66.1)(@types/node@26.6.12)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.109.0)
       react:
         specifier: 19.3.1
         version: 19.3.1
@@ -1377,7 +1371,7 @@ importers:
         version: 19.3.1(react@19.3.1)
       tsup:
         specifier: 8.5.1
-        version: 8.5.1(@microsoft/api-extractor@7.61.2(@types/node@26.6.12))(@swc/core@1.7.22(@swc/helpers@0.5.24))(jiti@2.6.1)(postcss@8.5.35)(tsx@4.23.16)(typescript@5.9.3)(yaml@2.5.0)
+        version: 8.5.1(@microsoft/api-extractor@7.61.2(@types/node@26.6.12))(@swc/core@1.7.22(@swc/helpers@0.5.24))(jiti@2.7.0)(postcss@8.5.35)(tsx@4.23.16)(typescript@5.9.3)(yaml@2.5.0)
       typescript:
         specifier: 5.9.3
         version: 5.9.3
@@ -1392,7 +1386,7 @@ importers:
         version: link:../tsconfig
       tsup:
         specifier: 8.5.1
-        version: 8.5.1(@microsoft/api-extractor@7.61.2(@types/node@26.6.12))(@swc/core@1.7.22(@swc/helpers@0.5.24))(jiti@2.6.1)(postcss@8.5.35)(tsx@4.23.16)(typescript@5.9.3)(yaml@2.5.0)
+        version: 8.5.1(@microsoft/api-extractor@7.61.2(@types/node@26.6.12))(@swc/core@1.7.22(@swc/helpers@0.5.24))(jiti@2.7.0)(postcss@8.5.35)(tsx@4.23.16)(typescript@5.9.3)(yaml@2.5.0)
       typescript:
         specifier: 5.9.3
         version: 5.9.3
@@ -1497,7 +1491,7 @@ importers:
         version: 1.109.0
       tsup:
         specifier: 8.5.1
-        version: 8.5.1(@microsoft/api-extractor@7.61.2(@types/node@26.6.12))(@swc/core@1.7.22(@swc/helpers@0.5.24))(jiti@2.6.1)(postcss@8.5.35)(tsx@4.23.16)(typescript@5.9.3)(yaml@2.5.0)
+        version: 8.5.1(@microsoft/api-extractor@7.61.2(@types/node@26.6.12))(@swc/core@1.7.22(@swc/helpers@0.5.24))(jiti@2.7.0)(postcss@8.5.35)(tsx@4.23.16)(typescript@5.9.3)(yaml@2.5.0)
       typescript:
         specifier: 5.9.3
         version: 5.9.3
@@ -1563,7 +1557,7 @@ importers:
         version: 19.3.1(react@19.3.1)
       tsup:
         specifier: 8.5.1
-        version: 8.5.1(@microsoft/api-extractor@7.61.2(@types/node@26.6.12))(@swc/core@1.7.22(@swc/helpers@0.5.24))(jiti@2.6.1)(postcss@8.5.35)(tsx@4.23.16)(typescript@5.9.3)(yaml@2.5.0)
+        version: 8.5.1(@microsoft/api-extractor@7.61.2(@types/node@26.6.12))(@swc/core@1.7.22(@swc/helpers@0.5.24))(jiti@2.7.0)(postcss@8.5.35)(tsx@4.23.16)(typescript@5.9.3)(yaml@2.5.0)
       typescript:
         specifier: 5.9.3
         version: 5.9.3
@@ -1600,7 +1594,7 @@ importers:
         version: 2.0.8(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       tsup:
         specifier: 8.5.1
-        version: 8.5.1(@microsoft/api-extractor@7.61.2(@types/node@26.6.12))(@swc/core@1.7.22(@swc/helpers@0.5.24))(jiti@2.6.1)(postcss@8.5.35)(tsx@4.23.16)(typescript@5.9.3)(yaml@2.5.0)
+        version: 8.5.1(@microsoft/api-extractor@7.61.2(@types/node@26.6.12))(@swc/core@1.7.22(@swc/helpers@0.5.24))(jiti@2.7.0)(postcss@8.5.35)(tsx@4.23.16)(typescript@5.9.3)(yaml@2.5.0)
       typescript:
         specifier: 5.9.3
         version: 5.9.3
@@ -1675,7 +1669,7 @@ importers:
         version: 2.2.29
       next:
         specifier: 16.5.3
-        version: 16.5.3(@playwright/test@1.66.1)(@types/node@26.6.12)(babel-plugin-react-compiler@19.1.0-rc.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.109.0)
+        version: 16.5.3(@babel/core@7.29.7)(@playwright/test@1.66.1)(@types/node@26.6.12)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.109.0)
       postcss:
         specifier: 8.5.35
         version: 8.5.35
@@ -1705,7 +1699,7 @@ importers:
         version: 1.0.7(tailwindcss@3.4.19(tsx@4.23.16)(yaml@2.5.0))
       tsup:
         specifier: 8.5.1
-        version: 8.5.1(@microsoft/api-extractor@7.61.2(@types/node@26.6.12))(@swc/core@1.7.22(@swc/helpers@0.5.24))(jiti@2.6.1)(postcss@8.5.35)(tsx@4.23.16)(typescript@5.9.3)(yaml@2.5.0)
+        version: 8.5.1(@microsoft/api-extractor@7.61.2(@types/node@26.6.12))(@swc/core@1.7.22(@swc/helpers@0.5.24))(jiti@2.7.0)(postcss@8.5.35)(tsx@4.23.16)(typescript@5.9.3)(yaml@2.5.0)
       typescript:
         specifier: 5.9.3
         version: 5.9.3
@@ -1714,7 +1708,7 @@ importers:
         version: 1.1.2(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       vitest:
         specifier: 4.1.12
-        version: 4.1.12(@types/node@26.6.12)(@vitest/coverage-v8@4.1.12)(msw@2.7.0(@types/node@26.6.12)(typescript@5.9.3))(vite@6.3.4(@types/node@26.6.12)(jiti@2.6.1)(sass@1.109.0)(terser@5.44.0)(tsx@4.23.16)(yaml@2.5.0))
+        version: 4.1.12(@types/node@26.6.12)(@vitest/coverage-v8@4.1.12)(msw@2.7.0(@types/node@26.6.12)(typescript@5.9.3))(vite@6.3.4(@types/node@26.6.12)(jiti@2.7.0)(lightningcss@1.33.0)(sass@1.109.0)(terser@5.44.0)(tsx@4.23.16)(yaml@2.5.0))
 
   packages/ui-themes-minimal:
     dependencies:
@@ -1736,7 +1730,7 @@ importers:
         version: link:../tsconfig
       tsup:
         specifier: 8.5.1
-        version: 8.5.1(@microsoft/api-extractor@7.61.2(@types/node@26.6.12))(@swc/core@1.7.22(@swc/helpers@0.5.24))(jiti@2.6.1)(postcss@8.5.35)(tsx@4.23.16)(typescript@5.9.3)(yaml@2.5.0)
+        version: 8.5.1(@microsoft/api-extractor@7.61.2(@types/node@26.6.12))(@swc/core@1.7.22(@swc/helpers@0.5.24))(jiti@2.7.0)(postcss@8.5.35)(tsx@4.23.16)(typescript@5.9.3)(yaml@2.5.0)
       typescript:
         specifier: 5.9.3
         version: 5.9.3
@@ -1761,7 +1755,7 @@ importers:
         version: link:../tsconfig
       tsup:
         specifier: 8.5.1
-        version: 8.5.1(@microsoft/api-extractor@7.61.2(@types/node@26.6.12))(@swc/core@1.7.22(@swc/helpers@0.5.24))(jiti@2.6.1)(postcss@8.5.35)(tsx@4.23.16)(typescript@5.9.3)(yaml@2.5.0)
+        version: 8.5.1(@microsoft/api-extractor@7.61.2(@types/node@26.6.12))(@swc/core@1.7.22(@swc/helpers@0.5.24))(jiti@2.7.0)(postcss@8.5.35)(tsx@4.23.16)(typescript@5.9.3)(yaml@2.5.0)
       typescript:
         specifier: 5.9.3
         version: 5.9.3
@@ -5696,33 +5690,33 @@ packages:
   '@total-typescript/ts-reset@0.6.1':
     resolution: {integrity: sha512-cka47fVSo6lfQDIATYqb/vO1nvFfbPw7uWLayIXIhGETj0wcOOlrlkobOMDNQOFr9QOafegUPq13V2+6vtD7yg==}
 
-  '@turbo/darwin-64@2.11.17':
-    resolution: {integrity: sha512-MpAFeWLH3DSXtT/N47Ix8LceqMuFXiPc9PBkRSu7vcx+0rUcQwzWP0SOfhxeceKxcoyT15H4LTxKb8JCwtrE8Q==}
+  '@turbo/darwin-64@2.11.19':
+    resolution: {integrity: sha512-QYVM/6P6/5xJDK7Tv+MNmfMM9anPaDa2bEQVEZZWRm5w5sOYnmx1jkLnAKZIDPVr7bZrC2Vih6PFBqHwPkTAEA==}
     cpu: [x64]
     os: [darwin]
 
-  '@turbo/darwin-arm64@2.11.17':
-    resolution: {integrity: sha512-vlLEfRblrxKhhe+V2GjogzaLK0r1KmHljcnll+ZPtfJ8Ywt9RANhey1i7P6wFgxU30My0MBW2Ud+aYiyXe0Gig==}
+  '@turbo/darwin-arm64@2.11.19':
+    resolution: {integrity: sha512-Dy/ow8uR9wGg6GHBbGeY5Fh2wToooV8FKrfj+a+ImvbN7EL98b8j+uZuy7WYwr6K2qur5sSNr/l1/fUbQwr7Ig==}
     cpu: [arm64]
     os: [darwin]
 
-  '@turbo/linux-64@2.11.17':
-    resolution: {integrity: sha512-5mMPoTqd0t/ysG/C8MwVzGtYvEd6D5X7TfUfLho7sgHwVkpo4qZCuK2xvkpA03dr54yVSDS0PDqdiR8eDylEaA==}
+  '@turbo/linux-64@2.11.19':
+    resolution: {integrity: sha512-I2ktJPVtooX95FYGpsnRXsaNhG6vEh9M1qneLQDGEZDolWj+MxHHfr4H2QQaNlJI46TRtj1gRoaaYiPViZYKAA==}
     cpu: [x64]
     os: [android, linux]
 
-  '@turbo/linux-arm64@2.11.17':
-    resolution: {integrity: sha512-Zn6KWvQHJXdhionK/dshA7AQSdu6x/vwpG2COXWJo6za3b93bHVYJnHilKbGtTuom+X1qMtmyySC2iLnKtW/Lw==}
+  '@turbo/linux-arm64@2.11.19':
+    resolution: {integrity: sha512-zl/IjUj6Af0DuAULuQCsOBEpcMOXlgg9KCz9bo/VhvZ8eIpraivsfdWiSwQx42j+pxRjqCmBw0AgSIPOobc9hA==}
     cpu: [arm64]
     os: [android, linux]
 
-  '@turbo/windows-64@2.11.17':
-    resolution: {integrity: sha512-KMDGd+pWezbzjY8u7ThpDTUdAjMq0joj+SlfjgFCiMTf0vuQgvFE1YEd4vQydeHWYao7MZrvYIf2fJMrkA9IUw==}
+  '@turbo/windows-64@2.11.19':
+    resolution: {integrity: sha512-AgWwpsa7hk9aKIzmUIAyh8wyYb/xXwO7TARXtZJDSrUgjKgpNi02kA4gWOVq4KDV/LQYDEdbZCdzcoAoiMAYbA==}
     cpu: [x64]
     os: [win32]
 
-  '@turbo/windows-arm64@2.11.17':
-    resolution: {integrity: sha512-5/uqWt1QcGV9uMcIhAwVmr3iN4KiQNV6a16+MgXjl77Qqcg+guwerDfwvWoJ6vqEIz3oY6srD+NLbUWSNcGScQ==}
+  '@turbo/windows-arm64@2.11.19':
+    resolution: {integrity: sha512-qsUaYmAkRRk1aIKstiajKw5HJy6V8idqkPDc9/oaXbKguNQoqYjUDh5eT3f16o3r7oWUBUeKQp3xZ8nnJcbowA==}
     cpu: [arm64]
     os: [win32]
 
@@ -6350,6 +6344,9 @@ packages:
     resolution: {integrity: sha512-M762rNHfSF1EV3SLtnCJXFoQbbIIz0OyRwnCmV0KPC7qosSfCO0QLTSuJX3ayAebubhE6oYBAYPrBA5ljowaZg==}
     peerDependencies:
       '@babel/core': ^7.4.0 || ^8.0.0-0 <8.0.0
+
+  babel-plugin-react-compiler@1.0.0:
+    resolution: {integrity: sha512-Ixm8tFfoKKIPYdCCKYTsqv+Fd4IJ0DQqMyEimo+pxUOMUR9cVPlwTrFt9Avu+3cb6Zp3mAzl+t1MrG2fxxKsxw==}
 
   babel-plugin-react-compiler@19.1.0-rc.3:
     resolution: {integrity: sha512-mjRn69WuTz4adL0bXGx8Rsyk1086zFJeKmes6aK0xPuK3aaXmDJdLHqwKKMrpm6KAI1MCoUK72d2VeqQbu8YIA==}
@@ -8591,6 +8588,7 @@ packages:
 
   openapi-typescript@7.13.0:
     resolution: {integrity: sha512-EFP392gcqXS7ntPvbhBzbF8TyBA+baIYEm791Hy5YkjDYKTnk/Tn5OQeKm5BIZvJihpp8Zzr4hzx0Irde1LNGQ==}
+    deprecated: openapi-typescript is in maintenance mode, and will not be getting any new updates or security fixes. please move to an alternative package.
     hasBin: true
     peerDependencies:
       typescript: ^5.x
@@ -10170,8 +10168,8 @@ packages:
   tty-browserify@0.0.1:
     resolution: {integrity: sha512-C3TaO7K81YvjCgQH9Q1S3R3P3BtN3RIM8n+OvX4il1K1zgE8ZhI0op7kClgkxtutIE8hQrcrHBXvIheqKUUCxw==}
 
-  turbo@2.11.17:
-    resolution: {integrity: sha512-ISA2d/v3zKaj1OCzV+KX6kAzjU44x0+1p6YrP+NYWzxm7L4CoXwxFAJhzpWEsMmTwOs8bFiV8ms8olpu8QTY0w==}
+  turbo@2.11.19:
+    resolution: {integrity: sha512-w59OBlcIVOVvHoUjI+O3HDg52oddBpObm/giA+h7xejue61rjsUz5Q0I45lB5QZYmV5Ck2ND9yCl13RN5fGM7A==}
     hasBin: true
 
   type-fest@2.19.0:
@@ -10860,7 +10858,7 @@ snapshots:
 
   '@babel/code-frame@7.27.1':
     dependencies:
-      '@babel/helper-validator-identifier': 7.27.1
+      '@babel/helper-validator-identifier': 7.29.7
       js-tokens: 4.0.0
       picocolors: 1.1.1
 
@@ -11034,7 +11032,7 @@ snapshots:
 
   '@babel/parser@7.28.4':
     dependencies:
-      '@babel/types': 7.28.4
+      '@babel/types': 7.29.11
 
   '@babel/parser@7.29.11':
     dependencies:
@@ -11638,7 +11636,7 @@ snapshots:
       '@babel/helper-globals': 7.28.0
       '@babel/parser': 7.28.4
       '@babel/template': 7.27.2
-      '@babel/types': 7.28.4
+      '@babel/types': 7.29.11
       debug: 4.4.3(supports-color@10.2.2)
     transitivePeerDependencies:
       - supports-color
@@ -13392,7 +13390,7 @@ snapshots:
     dependencies:
       playwright: 1.66.1
 
-  '@pmmmwh/react-refresh-webpack-plugin@0.5.17(react-refresh@0.14.2)(type-fest@4.41.0)(webpack-hot-middleware@2.26.1)(webpack@5.94.0(@swc/core@1.7.22(@swc/helpers@0.5.24))(postcss@8.5.35))':
+  '@pmmmwh/react-refresh-webpack-plugin@0.5.17(react-refresh@0.14.2)(type-fest@4.41.0)(webpack-hot-middleware@2.26.1)(webpack@5.94.0(@swc/core@1.7.22(@swc/helpers@0.5.24))(lightningcss@1.33.0)(postcss@8.5.35))':
     dependencies:
       ansi-html: 0.0.9
       core-js-pure: 3.46.0
@@ -13402,7 +13400,7 @@ snapshots:
       react-refresh: 0.14.2
       schema-utils: 4.3.3
       source-map: 0.7.6
-      webpack: 5.94.0(@swc/core@1.7.22(@swc/helpers@0.5.24))(postcss@8.5.35)
+      webpack: 5.94.0(@swc/core@1.7.22(@swc/helpers@0.5.24))(lightningcss@1.33.0)(postcss@8.5.35)
     optionalDependencies:
       type-fest: 4.41.0
       webpack-hot-middleware: 2.26.1
@@ -14291,10 +14289,10 @@ snapshots:
       '@types/react': 19.3.4
       react: 19.3.1
 
-  '@storybook/addon-styling-webpack@2.0.0(storybook@10.6.11(@types/react@19.3.4)(prettier@3.5.3)(react@19.3.1))(webpack@5.94.0(@swc/core@1.7.22(@swc/helpers@0.5.24))(postcss@8.5.35))':
+  '@storybook/addon-styling-webpack@2.0.0(storybook@10.6.11(@types/react@19.3.4)(prettier@3.5.3)(react@19.3.1))(webpack@5.94.0(@swc/core@1.7.22(@swc/helpers@0.5.24))(lightningcss@1.33.0)(postcss@8.5.35))':
     dependencies:
       storybook: 10.6.11(@types/react@19.3.4)(prettier@3.5.3)(react@19.3.1)
-      webpack: 5.94.0(@swc/core@1.7.22(@swc/helpers@0.5.24))(postcss@8.5.35)
+      webpack: 5.94.0(@swc/core@1.7.22(@swc/helpers@0.5.24))(lightningcss@1.33.0)(postcss@8.5.35)
 
   '@storybook/addon-themes@10.6.11(storybook@10.6.11(@types/react@19.3.4)(prettier@3.5.3)(react@19.3.1))':
     dependencies:
@@ -14307,28 +14305,28 @@ snapshots:
       '@storybook/icons': 2.2.0(react@19.3.1)
       storybook: 10.6.11(@types/react@19.3.4)(prettier@3.5.3)(react@19.3.1)
     optionalDependencies:
-      '@vitest/browser': 4.1.12(msw@2.7.0(@types/node@26.6.12)(typescript@5.9.3))(vite@6.3.4(@types/node@26.6.12)(jiti@2.6.1)(sass@1.109.0)(terser@5.44.0)(tsx@4.23.16)(yaml@2.5.0))(vitest@4.1.12)
-      vitest: 4.1.12(@types/node@26.6.12)(@vitest/coverage-v8@4.1.12)(msw@2.7.0(@types/node@26.6.12)(typescript@5.9.3))(vite@6.3.4(@types/node@26.6.12)(jiti@2.6.1)(sass@1.109.0)(terser@5.44.0)(tsx@4.23.16)(yaml@2.5.0))
+      '@vitest/browser': 4.1.12(msw@2.7.0(@types/node@26.6.12)(typescript@5.9.3))(vite@6.3.4(@types/node@26.6.12)(jiti@2.7.0)(lightningcss@1.33.0)(sass@1.109.0)(terser@5.44.0)(tsx@4.23.16)(yaml@2.5.0))(vitest@4.1.12)
+      vitest: 4.1.12(@types/node@26.6.12)(@vitest/coverage-v8@4.1.12)(msw@2.7.0(@types/node@26.6.12)(typescript@5.9.3))(vite@6.3.4(@types/node@26.6.12)(jiti@2.7.0)(lightningcss@1.33.0)(sass@1.109.0)(terser@5.44.0)(tsx@4.23.16)(yaml@2.5.0))
     transitivePeerDependencies:
       - react
 
-  '@storybook/builder-webpack5@10.6.11(@swc/core@1.7.22(@swc/helpers@0.5.24))(postcss@8.5.35)(storybook@10.6.11(@types/react@19.3.4)(prettier@3.5.3)(react@19.3.1))(typescript@5.9.3)':
+  '@storybook/builder-webpack5@10.6.11(@swc/core@1.7.22(@swc/helpers@0.5.24))(lightningcss@1.33.0)(postcss@8.5.35)(storybook@10.6.11(@types/react@19.3.4)(prettier@3.5.3)(react@19.3.1))(typescript@5.9.3)':
     dependencies:
       '@storybook/core-webpack': 10.6.11(storybook@10.6.11(@types/react@19.3.4)(prettier@3.5.3)(react@19.3.1))
       case-sensitive-paths-webpack-plugin: 2.4.0
       cjs-module-lexer: 1.4.3
-      css-loader: 7.1.5(webpack@5.94.0(@swc/core@1.7.22(@swc/helpers@0.5.24))(postcss@8.5.35))
+      css-loader: 7.1.5(webpack@5.94.0(@swc/core@1.7.22(@swc/helpers@0.5.24))(lightningcss@1.33.0)(postcss@8.5.35))
       es-module-lexer: 1.7.0
-      fork-ts-checker-webpack-plugin: 9.1.0(typescript@5.9.3)(webpack@5.94.0(@swc/core@1.7.22(@swc/helpers@0.5.24))(postcss@8.5.35))
-      html-webpack-plugin: 5.6.4(webpack@5.94.0(@swc/core@1.7.22(@swc/helpers@0.5.24))(postcss@8.5.35))
+      fork-ts-checker-webpack-plugin: 9.1.0(typescript@5.9.3)(webpack@5.94.0(@swc/core@1.7.22(@swc/helpers@0.5.24))(lightningcss@1.33.0)(postcss@8.5.35))
+      html-webpack-plugin: 5.6.4(webpack@5.94.0(@swc/core@1.7.22(@swc/helpers@0.5.24))(lightningcss@1.33.0)(postcss@8.5.35))
       magic-string: 1.4.3
       semver: 7.8.6
       storybook: 10.6.11(@types/react@19.3.4)(prettier@3.5.3)(react@19.3.1)
-      style-loader: 4.0.0(webpack@5.94.0(@swc/core@1.7.22(@swc/helpers@0.5.24))(postcss@8.5.35))
-      terser-webpack-plugin: 5.6.1(@swc/core@1.7.22(@swc/helpers@0.5.24))(postcss@8.5.35)(webpack@5.94.0(@swc/core@1.7.22(@swc/helpers@0.5.24))(postcss@8.5.35))
+      style-loader: 4.0.0(webpack@5.94.0(@swc/core@1.7.22(@swc/helpers@0.5.24))(lightningcss@1.33.0)(postcss@8.5.35))
+      terser-webpack-plugin: 5.6.1(@swc/core@1.7.22(@swc/helpers@0.5.24))(lightningcss@1.33.0)(postcss@8.5.35)(webpack@5.94.0(@swc/core@1.7.22(@swc/helpers@0.5.24))(lightningcss@1.33.0)(postcss@8.5.35))
       ts-dedent: 2.2.0
-      webpack: 5.94.0(@swc/core@1.7.22(@swc/helpers@0.5.24))(postcss@8.5.35)
-      webpack-dev-middleware: 6.1.3(webpack@5.94.0(@swc/core@1.7.22(@swc/helpers@0.5.24))(postcss@8.5.35))
+      webpack: 5.94.0(@swc/core@1.7.22(@swc/helpers@0.5.24))(lightningcss@1.33.0)(postcss@8.5.35)
+      webpack-dev-middleware: 6.1.3(webpack@5.94.0(@swc/core@1.7.22(@swc/helpers@0.5.24))(lightningcss@1.33.0)(postcss@8.5.35))
       webpack-hot-middleware: 2.26.1
       webpack-virtual-modules: 0.6.2
     optionalDependencies:
@@ -14360,7 +14358,7 @@ snapshots:
     dependencies:
       react: 19.3.1
 
-  '@storybook/nextjs@10.6.11(@swc/core@1.7.22(@swc/helpers@0.5.24))(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(next@16.5.3(@babel/core@7.29.7)(@playwright/test@1.66.1)(@types/node@26.6.12)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.109.0))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.109.0)(storybook@10.6.11(@types/react@19.3.4)(prettier@3.5.3)(react@19.3.1))(type-fest@4.41.0)(typescript@5.9.3)(webpack-hot-middleware@2.26.1)(webpack@5.94.0(@swc/core@1.7.22(@swc/helpers@0.5.24))(postcss@8.5.35))':
+  '@storybook/nextjs@10.6.11(@swc/core@1.7.22(@swc/helpers@0.5.24))(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(lightningcss@1.33.0)(next@16.5.3(@babel/core@7.29.7)(@playwright/test@1.66.1)(@types/node@26.6.12)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.109.0))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.109.0)(storybook@10.6.11(@types/react@19.3.4)(prettier@3.5.3)(react@19.3.1))(type-fest@4.41.0)(typescript@5.9.3)(webpack-hot-middleware@2.26.1)(webpack@5.94.0(@swc/core@1.7.22(@swc/helpers@0.5.24))(lightningcss@1.33.0)(postcss@8.5.35))':
     dependencies:
       '@babel/core': 7.29.7
       '@babel/plugin-syntax-bigint': 7.8.3(@babel/core@7.29.7)
@@ -14375,27 +14373,27 @@ snapshots:
       '@babel/preset-react': 7.29.7(@babel/core@7.29.7)
       '@babel/preset-typescript': 7.29.7(@babel/core@7.29.7)
       '@babel/runtime': 7.29.10
-      '@pmmmwh/react-refresh-webpack-plugin': 0.5.17(react-refresh@0.14.2)(type-fest@4.41.0)(webpack-hot-middleware@2.26.1)(webpack@5.94.0(@swc/core@1.7.22(@swc/helpers@0.5.24))(postcss@8.5.35))
-      '@storybook/builder-webpack5': 10.6.11(@swc/core@1.7.22(@swc/helpers@0.5.24))(postcss@8.5.35)(storybook@10.6.11(@types/react@19.3.4)(prettier@3.5.3)(react@19.3.1))(typescript@5.9.3)
-      '@storybook/preset-react-webpack': 10.6.11(@swc/core@1.7.22(@swc/helpers@0.5.24))(postcss@8.5.35)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(storybook@10.6.11(@types/react@19.3.4)(prettier@3.5.3)(react@19.3.1))(typescript@5.9.3)
+      '@pmmmwh/react-refresh-webpack-plugin': 0.5.17(react-refresh@0.14.2)(type-fest@4.41.0)(webpack-hot-middleware@2.26.1)(webpack@5.94.0(@swc/core@1.7.22(@swc/helpers@0.5.24))(lightningcss@1.33.0)(postcss@8.5.35))
+      '@storybook/builder-webpack5': 10.6.11(@swc/core@1.7.22(@swc/helpers@0.5.24))(lightningcss@1.33.0)(postcss@8.5.35)(storybook@10.6.11(@types/react@19.3.4)(prettier@3.5.3)(react@19.3.1))(typescript@5.9.3)
+      '@storybook/preset-react-webpack': 10.6.11(@swc/core@1.7.22(@swc/helpers@0.5.24))(lightningcss@1.33.0)(postcss@8.5.35)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(storybook@10.6.11(@types/react@19.3.4)(prettier@3.5.3)(react@19.3.1))(typescript@5.9.3)
       '@storybook/react': 10.6.11(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(storybook@10.6.11(@types/react@19.3.4)(prettier@3.5.3)(react@19.3.1))(typescript@5.9.3)
       '@types/semver': 7.7.1
-      babel-loader: 9.2.1(@babel/core@7.29.7)(webpack@5.94.0(@swc/core@1.7.22(@swc/helpers@0.5.24))(postcss@8.5.35))
-      css-loader: 6.11.0(webpack@5.94.0(@swc/core@1.7.22(@swc/helpers@0.5.24))(postcss@8.5.35))
+      babel-loader: 9.2.1(@babel/core@7.29.7)(webpack@5.94.0(@swc/core@1.7.22(@swc/helpers@0.5.24))(lightningcss@1.33.0)(postcss@8.5.35))
+      css-loader: 6.11.0(webpack@5.94.0(@swc/core@1.7.22(@swc/helpers@0.5.24))(lightningcss@1.33.0)(postcss@8.5.35))
       loader-utils: 3.3.1
-      next: 16.5.3(@babel/core@7.29.7)(@playwright/test@1.66.1)(@types/node@26.6.12)(babel-plugin-react-compiler@19.1.0-rc.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.109.0)
-      node-polyfill-webpack-plugin: 2.0.1(webpack@5.94.0(@swc/core@1.7.22(@swc/helpers@0.5.24))(postcss@8.5.35))
+      next: 16.5.3(@babel/core@7.29.7)(@playwright/test@1.66.1)(@types/node@26.6.12)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.109.0)
+      node-polyfill-webpack-plugin: 2.0.1(webpack@5.94.0(@swc/core@1.7.22(@swc/helpers@0.5.24))(lightningcss@1.33.0)(postcss@8.5.35))
       postcss: 8.5.35
-      postcss-loader: 8.2.2(postcss@8.5.35)(typescript@5.9.3)(webpack@5.94.0(@swc/core@1.7.22(@swc/helpers@0.5.24))(postcss@8.5.35))
+      postcss-loader: 8.2.2(postcss@8.5.35)(typescript@5.9.3)(webpack@5.94.0(@swc/core@1.7.22(@swc/helpers@0.5.24))(lightningcss@1.33.0)(postcss@8.5.35))
       probe-image-size: 7.4.0
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
       react-refresh: 0.14.2
       resolve-url-loader: 5.0.0
-      sass-loader: 16.0.8(sass@1.109.0)(webpack@5.94.0(@swc/core@1.7.22(@swc/helpers@0.5.24))(postcss@8.5.35))
+      sass-loader: 16.0.8(sass@1.109.0)(webpack@5.94.0(@swc/core@1.7.22(@swc/helpers@0.5.24))(lightningcss@1.33.0)(postcss@8.5.35))
       semver: 7.8.6
       storybook: 10.6.11(@types/react@19.3.4)(prettier@3.5.3)(react@19.3.1)
-      style-loader: 3.3.4(webpack@5.94.0(@swc/core@1.7.22(@swc/helpers@0.5.24))(postcss@8.5.35))
+      style-loader: 3.3.4(webpack@5.94.0(@swc/core@1.7.22(@swc/helpers@0.5.24))(lightningcss@1.33.0)(postcss@8.5.35))
       styled-jsx: 5.1.7(@babel/core@7.29.7)(react@19.3.1)
       tsconfig-paths: 4.2.0
       tsconfig-paths-webpack-plugin: 4.2.0
@@ -14403,7 +14401,7 @@ snapshots:
       '@types/react': 19.3.4
       '@types/react-dom': 19.3.0(@types/react@19.3.4)
       typescript: 5.9.3
-      webpack: 5.94.0(@swc/core@1.7.22(@swc/helpers@0.5.24))(postcss@8.5.35)
+      webpack: 5.94.0(@swc/core@1.7.22(@swc/helpers@0.5.24))(lightningcss@1.33.0)(postcss@8.5.35)
     transitivePeerDependencies:
       - '@minify-html/node'
       - '@rspack/core'
@@ -14430,10 +14428,10 @@ snapshots:
       - webpack-hot-middleware
       - webpack-plugin-serve
 
-  '@storybook/preset-react-webpack@10.6.11(@swc/core@1.7.22(@swc/helpers@0.5.24))(postcss@8.5.35)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(storybook@10.6.11(@types/react@19.3.4)(prettier@3.5.3)(react@19.3.1))(typescript@5.9.3)':
+  '@storybook/preset-react-webpack@10.6.11(@swc/core@1.7.22(@swc/helpers@0.5.24))(lightningcss@1.33.0)(postcss@8.5.35)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(storybook@10.6.11(@types/react@19.3.4)(prettier@3.5.3)(react@19.3.1))(typescript@5.9.3)':
     dependencies:
       '@storybook/core-webpack': 10.6.11(storybook@10.6.11(@types/react@19.3.4)(prettier@3.5.3)(react@19.3.1))
-      '@storybook/react-docgen-typescript-plugin': 1.0.6--canary.9.0c3f3b7.0(typescript@5.9.3)(webpack@5.94.0(@swc/core@1.7.22(@swc/helpers@0.5.24))(postcss@8.5.35))
+      '@storybook/react-docgen-typescript-plugin': 1.0.6--canary.9.0c3f3b7.0(typescript@5.9.3)(webpack@5.94.0(@swc/core@1.7.22(@swc/helpers@0.5.24))(lightningcss@1.33.0)(postcss@8.5.35))
       '@types/semver': 7.7.1
       magic-string: 1.4.3
       react: 19.3.1
@@ -14443,7 +14441,7 @@ snapshots:
       semver: 7.8.6
       storybook: 10.6.11(@types/react@19.3.4)(prettier@3.5.3)(react@19.3.1)
       tsconfig-paths: 4.2.0
-      webpack: 5.94.0(@swc/core@1.7.22(@swc/helpers@0.5.24))(postcss@8.5.35)
+      webpack: 5.94.0(@swc/core@1.7.22(@swc/helpers@0.5.24))(lightningcss@1.33.0)(postcss@8.5.35)
     optionalDependencies:
       typescript: 5.9.3
     transitivePeerDependencies:
@@ -14462,7 +14460,7 @@ snapshots:
       - uglify-js
       - webpack-cli
 
-  '@storybook/react-docgen-typescript-plugin@1.0.6--canary.9.0c3f3b7.0(typescript@5.9.3)(webpack@5.94.0(@swc/core@1.7.22(@swc/helpers@0.5.24))(postcss@8.5.35))':
+  '@storybook/react-docgen-typescript-plugin@1.0.6--canary.9.0c3f3b7.0(typescript@5.9.3)(webpack@5.94.0(@swc/core@1.7.22(@swc/helpers@0.5.24))(lightningcss@1.33.0)(postcss@8.5.35))':
     dependencies:
       debug: 4.4.3(supports-color@10.2.2)
       endent: 2.1.0
@@ -14472,7 +14470,7 @@ snapshots:
       react-docgen-typescript: 2.2.2(typescript@5.9.3)
       tslib: 2.8.1
       typescript: 5.9.3
-      webpack: 5.94.0(@swc/core@1.7.22(@swc/helpers@0.5.24))(postcss@8.5.35)
+      webpack: 5.94.0(@swc/core@1.7.22(@swc/helpers@0.5.24))(lightningcss@1.33.0)(postcss@8.5.35)
     transitivePeerDependencies:
       - supports-color
 
@@ -14630,6 +14628,11 @@ snapshots:
       postcss-selector-parser: 6.0.10
       tailwindcss: 3.4.19(tsx@4.23.16)(yaml@2.5.0)
 
+  '@tailwindcss/typography@0.5.20(tailwindcss@4.3.5)':
+    dependencies:
+      postcss-selector-parser: 6.0.10
+      tailwindcss: 4.3.5
+
   '@tanstack/match-sorter-utils@9.2.6':
     dependencies:
       remove-accents: 0.5.0
@@ -14777,22 +14780,22 @@ snapshots:
 
   '@total-typescript/ts-reset@0.6.1': {}
 
-  '@turbo/darwin-64@2.11.17':
+  '@turbo/darwin-64@2.11.19':
     optional: true
 
-  '@turbo/darwin-arm64@2.11.17':
+  '@turbo/darwin-arm64@2.11.19':
     optional: true
 
-  '@turbo/linux-64@2.11.17':
+  '@turbo/linux-64@2.11.19':
     optional: true
 
-  '@turbo/linux-arm64@2.11.17':
+  '@turbo/linux-arm64@2.11.19':
     optional: true
 
-  '@turbo/windows-64@2.11.17':
+  '@turbo/windows-64@2.11.19':
     optional: true
 
-  '@turbo/windows-arm64@2.11.17':
+  '@turbo/windows-arm64@2.11.19':
     optional: true
 
   '@tybys/wasm-util@0.10.4':
@@ -15069,9 +15072,9 @@ snapshots:
 
   '@ungap/structured-clone@1.3.0': {}
 
-  '@vercel/analytics@1.6.1(next@16.5.3(@babel/core@7.29.7)(@playwright/test@1.66.1)(@types/node@26.6.12)(babel-plugin-react-compiler@19.1.0-rc.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.109.0))(react@19.3.1)':
+  '@vercel/analytics@1.6.1(next@16.5.3(@babel/core@7.29.7)(@playwright/test@1.66.1)(@types/node@26.6.12)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.109.0))(react@19.3.1)':
     optionalDependencies:
-      next: 16.5.3(@babel/core@7.29.7)(@playwright/test@1.66.1)(@types/node@26.6.12)(babel-plugin-react-compiler@19.1.0-rc.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.109.0)
+      next: 16.5.3(@babel/core@7.29.7)(@playwright/test@1.66.1)(@types/node@26.6.12)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.109.0)
       react: 19.3.1
 
   '@vercel/analytics@1.6.1(next@16.5.3(@playwright/test@1.66.1)(@types/node@26.6.12)(babel-plugin-react-compiler@19.1.0-rc.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.109.0))(react@19.3.1)':
@@ -15084,16 +15087,16 @@ snapshots:
       next: 16.5.3(@playwright/test@1.66.1)(@types/node@26.6.12)(babel-plugin-react-compiler@19.1.0-rc.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.109.0)
       react: 19.3.1
 
-  '@vitest/browser@4.1.12(msw@2.7.0(@types/node@26.6.12)(typescript@5.9.3))(vite@6.3.4(@types/node@26.6.12)(jiti@2.6.1)(sass@1.109.0)(terser@5.44.0)(tsx@4.23.16)(yaml@2.5.0))(vitest@4.1.12)':
+  '@vitest/browser@4.1.12(msw@2.7.0(@types/node@26.6.12)(typescript@5.9.3))(vite@6.3.4(@types/node@26.6.12)(jiti@2.7.0)(lightningcss@1.33.0)(sass@1.109.0)(terser@5.44.0)(tsx@4.23.16)(yaml@2.5.0))(vitest@4.1.12)':
     dependencies:
       '@blazediff/core': 1.9.1
-      '@vitest/mocker': 4.1.12(msw@2.7.0(@types/node@26.6.12)(typescript@5.9.3))(vite@6.3.4(@types/node@26.6.12)(jiti@2.6.1)(sass@1.109.0)(terser@5.44.0)(tsx@4.23.16)(yaml@2.5.0))
+      '@vitest/mocker': 4.1.12(msw@2.7.0(@types/node@26.6.12)(typescript@5.9.3))(vite@6.3.4(@types/node@26.6.12)(jiti@2.7.0)(lightningcss@1.33.0)(sass@1.109.0)(terser@5.44.0)(tsx@4.23.16)(yaml@2.5.0))
       '@vitest/utils': 4.1.12
       magic-string: 0.30.21
       pngjs: 7.0.0
       sirv: 3.0.2
       tinyrainbow: 3.2.0
-      vitest: 4.1.12(@types/node@26.6.12)(@vitest/coverage-v8@4.1.12)(msw@2.7.0(@types/node@26.6.12)(typescript@5.9.3))(vite@6.3.4(@types/node@26.6.12)(jiti@2.6.1)(sass@1.109.0)(terser@5.44.0)(tsx@4.23.16)(yaml@2.5.0))
+      vitest: 4.1.12(@types/node@26.6.12)(@vitest/coverage-v8@4.1.12)(msw@2.7.0(@types/node@26.6.12)(typescript@5.9.3))(vite@6.3.4(@types/node@26.6.12)(jiti@2.7.0)(lightningcss@1.33.0)(sass@1.109.0)(terser@5.44.0)(tsx@4.23.16)(yaml@2.5.0))
       ws: 8.22.0
     transitivePeerDependencies:
       - bufferutil
@@ -15113,9 +15116,9 @@ snapshots:
       obug: 2.2.1
       std-env: 4.3.0
       tinyrainbow: 3.2.0
-      vitest: 4.1.12(@types/node@26.6.12)(@vitest/coverage-v8@4.1.12)(msw@2.7.0(@types/node@26.6.12)(typescript@5.9.3))(vite@6.3.4(@types/node@26.6.12)(jiti@2.6.1)(sass@1.109.0)(terser@5.44.0)(tsx@4.23.16)(yaml@2.5.0))
+      vitest: 4.1.12(@types/node@26.6.12)(@vitest/coverage-v8@4.1.12)(msw@2.7.0(@types/node@26.6.12)(typescript@5.9.3))(vite@6.3.4(@types/node@26.6.12)(jiti@2.7.0)(lightningcss@1.33.0)(sass@1.109.0)(terser@5.44.0)(tsx@4.23.16)(yaml@2.5.0))
     optionalDependencies:
-      '@vitest/browser': 4.1.12(msw@2.7.0(@types/node@26.6.12)(typescript@5.9.3))(vite@6.3.4(@types/node@26.6.12)(jiti@2.6.1)(sass@1.109.0)(terser@5.44.0)(tsx@4.23.16)(yaml@2.5.0))(vitest@4.1.12)
+      '@vitest/browser': 4.1.12(msw@2.7.0(@types/node@26.6.12)(typescript@5.9.3))(vite@6.3.4(@types/node@26.6.12)(jiti@2.7.0)(lightningcss@1.33.0)(sass@1.109.0)(terser@5.44.0)(tsx@4.23.16)(yaml@2.5.0))(vitest@4.1.12)
 
   '@vitest/expect@3.2.4':
     dependencies:
@@ -15134,14 +15137,14 @@ snapshots:
       chai: 6.3.0
       tinyrainbow: 3.2.0
 
-  '@vitest/mocker@4.1.12(msw@2.7.0(@types/node@26.6.12)(typescript@5.9.3))(vite@6.3.4(@types/node@26.6.12)(jiti@2.6.1)(sass@1.109.0)(terser@5.44.0)(tsx@4.23.16)(yaml@2.5.0))':
+  '@vitest/mocker@4.1.12(msw@2.7.0(@types/node@26.6.12)(typescript@5.9.3))(vite@6.3.4(@types/node@26.6.12)(jiti@2.7.0)(lightningcss@1.33.0)(sass@1.109.0)(terser@5.44.0)(tsx@4.23.16)(yaml@2.5.0))':
     dependencies:
       '@vitest/spy': 4.1.12
       estree-walker: 3.0.3
       magic-string: 0.30.21
     optionalDependencies:
       msw: 2.7.0(@types/node@26.6.12)(typescript@5.9.3)
-      vite: 6.3.4(@types/node@26.6.12)(jiti@2.6.1)(sass@1.109.0)(terser@5.44.0)(tsx@4.23.16)(yaml@2.5.0)
+      vite: 6.3.4(@types/node@26.6.12)(jiti@2.7.0)(lightningcss@1.33.0)(sass@1.109.0)(terser@5.44.0)(tsx@4.23.16)(yaml@2.5.0)
 
   '@vitest/pretty-format@3.2.4':
     dependencies:
@@ -15432,12 +15435,12 @@ snapshots:
     optionalDependencies:
       webpack: 5.94.0(postcss@8.5.35)
 
-  babel-loader@9.2.1(@babel/core@7.29.7)(webpack@5.94.0(@swc/core@1.7.22(@swc/helpers@0.5.24))(postcss@8.5.35)):
+  babel-loader@9.2.1(@babel/core@7.29.7)(webpack@5.94.0(@swc/core@1.7.22(@swc/helpers@0.5.24))(lightningcss@1.33.0)(postcss@8.5.35)):
     dependencies:
       '@babel/core': 7.29.7
       find-cache-dir: 4.0.0
       schema-utils: 4.3.3
-      webpack: 5.94.0(@swc/core@1.7.22(@swc/helpers@0.5.24))(postcss@8.5.35)
+      webpack: 5.94.0(@swc/core@1.7.22(@swc/helpers@0.5.24))(lightningcss@1.33.0)(postcss@8.5.35)
 
   babel-plugin-polyfill-corejs2@0.4.17(@babel/core@7.29.7):
     dependencies:
@@ -15470,6 +15473,10 @@ snapshots:
       '@babel/helper-define-polyfill-provider': 0.6.8(@babel/core@7.29.7)
     transitivePeerDependencies:
       - supports-color
+
+  babel-plugin-react-compiler@1.0.0:
+    dependencies:
+      '@babel/types': 7.29.11
 
   babel-plugin-react-compiler@19.1.0-rc.3:
     dependencies:
@@ -15909,7 +15916,7 @@ snapshots:
       postcss-selector-parser: 7.1.0
       postcss-value-parser: 4.2.0
 
-  css-loader@6.11.0(webpack@5.94.0(@swc/core@1.7.22(@swc/helpers@0.5.24))(postcss@8.5.35)):
+  css-loader@6.11.0(webpack@5.94.0(@swc/core@1.7.22(@swc/helpers@0.5.24))(lightningcss@1.33.0)(postcss@8.5.35)):
     dependencies:
       icss-utils: 5.1.0(postcss@8.5.35)
       postcss: 8.5.35
@@ -15920,9 +15927,9 @@ snapshots:
       postcss-value-parser: 4.2.0
       semver: 7.8.6
     optionalDependencies:
-      webpack: 5.94.0(@swc/core@1.7.22(@swc/helpers@0.5.24))(postcss@8.5.35)
+      webpack: 5.94.0(@swc/core@1.7.22(@swc/helpers@0.5.24))(lightningcss@1.33.0)(postcss@8.5.35)
 
-  css-loader@7.1.5(webpack@5.94.0(@swc/core@1.7.22(@swc/helpers@0.5.24))(postcss@8.5.35)):
+  css-loader@7.1.5(webpack@5.94.0(@swc/core@1.7.22(@swc/helpers@0.5.24))(lightningcss@1.33.0)(postcss@8.5.35)):
     dependencies:
       icss-utils: 5.1.0(postcss@8.5.35)
       postcss: 8.5.35
@@ -15933,7 +15940,7 @@ snapshots:
       postcss-value-parser: 4.2.0
       semver: 7.8.5
     optionalDependencies:
-      webpack: 5.94.0(@swc/core@1.7.22(@swc/helpers@0.5.24))(postcss@8.5.35)
+      webpack: 5.94.0(@swc/core@1.7.22(@swc/helpers@0.5.24))(lightningcss@1.33.0)(postcss@8.5.35)
 
   css-prefers-color-scheme@10.0.0(postcss@8.5.35):
     dependencies:
@@ -16710,7 +16717,7 @@ snapshots:
       cross-spawn: 7.0.6
       signal-exit: 4.1.0
 
-  fork-ts-checker-webpack-plugin@9.1.0(typescript@5.9.3)(webpack@5.94.0(@swc/core@1.7.22(@swc/helpers@0.5.24))(postcss@8.5.35)):
+  fork-ts-checker-webpack-plugin@9.1.0(typescript@5.9.3)(webpack@5.94.0(@swc/core@1.7.22(@swc/helpers@0.5.24))(lightningcss@1.33.0)(postcss@8.5.35)):
     dependencies:
       '@babel/code-frame': 7.29.7
       chalk: 4.1.2
@@ -16725,7 +16732,7 @@ snapshots:
       semver: 7.8.6
       tapable: 2.3.0
       typescript: 5.9.3
-      webpack: 5.94.0(@swc/core@1.7.22(@swc/helpers@0.5.24))(postcss@8.5.35)
+      webpack: 5.94.0(@swc/core@1.7.22(@swc/helpers@0.5.24))(lightningcss@1.33.0)(postcss@8.5.35)
 
   fraction.js@5.3.4: {}
 
@@ -16949,7 +16956,7 @@ snapshots:
 
   html-url-attributes@3.0.0: {}
 
-  html-webpack-plugin@5.6.4(webpack@5.94.0(@swc/core@1.7.22(@swc/helpers@0.5.24))(postcss@8.5.35)):
+  html-webpack-plugin@5.6.4(webpack@5.94.0(@swc/core@1.7.22(@swc/helpers@0.5.24))(lightningcss@1.33.0)(postcss@8.5.35)):
     dependencies:
       '@types/html-minifier-terser': 6.1.0
       html-minifier-terser: 6.1.0
@@ -16957,7 +16964,7 @@ snapshots:
       pretty-error: 4.0.0
       tapable: 2.3.0
     optionalDependencies:
-      webpack: 5.94.0(@swc/core@1.7.22(@swc/helpers@0.5.24))(postcss@8.5.35)
+      webpack: 5.94.0(@swc/core@1.7.22(@swc/helpers@0.5.24))(lightningcss@1.33.0)(postcss@8.5.35)
 
   htmlparser2@10.1.0:
     dependencies:
@@ -17837,13 +17844,13 @@ snapshots:
 
   next-secure-headers@2.2.0: {}
 
-  next-sitemap@4.2.3(next@16.5.3(@babel/core@7.29.7)(@playwright/test@1.66.1)(@types/node@26.6.12)(babel-plugin-react-compiler@19.1.0-rc.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.109.0)):
+  next-sitemap@4.2.3(next@16.5.3(@babel/core@7.29.7)(@playwright/test@1.66.1)(@types/node@26.6.12)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.109.0)):
     dependencies:
       '@corex/deepmerge': 4.0.43
       '@next/env': 13.5.11
       fast-glob: 3.3.3
       minimist: 1.2.8
-      next: 16.5.3(@babel/core@7.29.7)(@playwright/test@1.66.1)(@types/node@26.6.12)(babel-plugin-react-compiler@19.1.0-rc.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.109.0)
+      next: 16.5.3(@babel/core@7.29.7)(@playwright/test@1.66.1)(@types/node@26.6.12)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.109.0)
 
   next-sitemap@4.2.3(next@16.5.3(@playwright/test@1.66.1)(@types/node@26.6.12)(babel-plugin-react-compiler@19.1.0-rc.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.109.0)):
     dependencies:
@@ -17858,7 +17865,7 @@ snapshots:
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
 
-  next@16.5.3(@babel/core@7.29.7)(@playwright/test@1.66.1)(@types/node@26.6.12)(babel-plugin-react-compiler@19.1.0-rc.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.109.0):
+  next@16.5.3(@babel/core@7.29.7)(@playwright/test@1.66.1)(@types/node@26.6.12)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.109.0):
     dependencies:
       '@next/env': 16.5.3
       '@next/safe-image-optimization': 0.0.5
@@ -17879,7 +17886,7 @@ snapshots:
       '@next/swc-win32-arm64-msvc': 16.5.3
       '@next/swc-win32-x64-msvc': 16.5.3
       '@playwright/test': 1.66.1
-      babel-plugin-react-compiler: 19.1.0-rc.3
+      babel-plugin-react-compiler: 1.0.0
       sass: 1.109.0
       sharp: 0.35.6(@types/node@26.6.12)
     transitivePeerDependencies:
@@ -17934,7 +17941,7 @@ snapshots:
     optionalDependencies:
       encoding: 0.1.13
 
-  node-polyfill-webpack-plugin@2.0.1(webpack@5.94.0(@swc/core@1.7.22(@swc/helpers@0.5.24))(postcss@8.5.35)):
+  node-polyfill-webpack-plugin@2.0.1(webpack@5.94.0(@swc/core@1.7.22(@swc/helpers@0.5.24))(lightningcss@1.33.0)(postcss@8.5.35)):
     dependencies:
       assert: 2.1.0
       browserify-zlib: 0.2.0
@@ -17961,7 +17968,7 @@ snapshots:
       url: 0.11.4
       util: 0.12.5
       vm-browserify: 1.1.2
-      webpack: 5.94.0(@swc/core@1.7.22(@swc/helpers@0.5.24))(postcss@8.5.35)
+      webpack: 5.94.0(@swc/core@1.7.22(@swc/helpers@0.5.24))(lightningcss@1.33.0)(postcss@8.5.35)
 
   node-releases@2.0.60: {}
 
@@ -18440,23 +18447,23 @@ snapshots:
       tsx: 4.23.16
       yaml: 2.5.0
 
-  postcss-load-config@6.0.1(jiti@2.6.1)(postcss@8.5.35)(tsx@4.23.16)(yaml@2.5.0):
+  postcss-load-config@6.0.1(jiti@2.7.0)(postcss@8.5.35)(tsx@4.23.16)(yaml@2.5.0):
     dependencies:
       lilconfig: 3.1.3
     optionalDependencies:
-      jiti: 2.6.1
+      jiti: 2.7.0
       postcss: 8.5.35
       tsx: 4.23.16
       yaml: 2.5.0
 
-  postcss-loader@8.2.2(postcss@8.5.35)(typescript@5.9.3)(webpack@5.94.0(@swc/core@1.7.22(@swc/helpers@0.5.24))(postcss@8.5.35)):
+  postcss-loader@8.2.2(postcss@8.5.35)(typescript@5.9.3)(webpack@5.94.0(@swc/core@1.7.22(@swc/helpers@0.5.24))(lightningcss@1.33.0)(postcss@8.5.35)):
     dependencies:
       cosmiconfig: 9.0.0(typescript@5.9.3)
       jiti: 2.6.1
       postcss: 8.5.35
       semver: 7.8.5
     optionalDependencies:
-      webpack: 5.94.0(@swc/core@1.7.22(@swc/helpers@0.5.24))(postcss@8.5.35)
+      webpack: 5.94.0(@swc/core@1.7.22(@swc/helpers@0.5.24))(lightningcss@1.33.0)(postcss@8.5.35)
     transitivePeerDependencies:
       - typescript
 
@@ -19246,12 +19253,12 @@ snapshots:
 
   safer-buffer@2.1.2: {}
 
-  sass-loader@16.0.8(sass@1.109.0)(webpack@5.94.0(@swc/core@1.7.22(@swc/helpers@0.5.24))(postcss@8.5.35)):
+  sass-loader@16.0.8(sass@1.109.0)(webpack@5.94.0(@swc/core@1.7.22(@swc/helpers@0.5.24))(lightningcss@1.33.0)(postcss@8.5.35)):
     dependencies:
       neo-async: 2.6.2
     optionalDependencies:
       sass: 1.109.0
-      webpack: 5.94.0(@swc/core@1.7.22(@swc/helpers@0.5.24))(postcss@8.5.35)
+      webpack: 5.94.0(@swc/core@1.7.22(@swc/helpers@0.5.24))(lightningcss@1.33.0)(postcss@8.5.35)
 
   sass-loader@16.0.8(sass@1.109.0)(webpack@5.94.0(postcss@8.5.35)):
     dependencies:
@@ -19492,15 +19499,15 @@ snapshots:
 
   stdin-discarder@0.2.2: {}
 
-  storybook-addon-swc@1.2.0(@swc/core@1.7.22(@swc/helpers@0.5.24))(terser-webpack-plugin@5.6.1(@swc/core@1.7.22(@swc/helpers@0.5.24))(postcss@8.5.35)(webpack@5.94.0(@swc/core@1.7.22(@swc/helpers@0.5.24))(postcss@8.5.35)))(webpack@5.94.0(@swc/core@1.7.22(@swc/helpers@0.5.24))(postcss@8.5.35)):
+  storybook-addon-swc@1.2.0(@swc/core@1.7.22(@swc/helpers@0.5.24))(terser-webpack-plugin@5.6.1(@swc/core@1.7.22(@swc/helpers@0.5.24))(lightningcss@1.33.0)(postcss@8.5.35)(webpack@5.94.0(@swc/core@1.7.22(@swc/helpers@0.5.24))(lightningcss@1.33.0)(postcss@8.5.35)))(webpack@5.94.0(@swc/core@1.7.22(@swc/helpers@0.5.24))(lightningcss@1.33.0)(postcss@8.5.35)):
     dependencies:
       '@babel/runtime': 7.27.1
       '@swc/core': 1.7.22(@swc/helpers@0.5.24)
       deepmerge: 4.3.1
-      swc-loader: 0.1.16(@swc/core@1.7.22(@swc/helpers@0.5.24))(webpack@5.94.0(@swc/core@1.7.22(@swc/helpers@0.5.24))(postcss@8.5.35))
+      swc-loader: 0.1.16(@swc/core@1.7.22(@swc/helpers@0.5.24))(webpack@5.94.0(@swc/core@1.7.22(@swc/helpers@0.5.24))(lightningcss@1.33.0)(postcss@8.5.35))
     optionalDependencies:
-      terser-webpack-plugin: 5.6.1(@swc/core@1.7.22(@swc/helpers@0.5.24))(postcss@8.5.35)(webpack@5.94.0(@swc/core@1.7.22(@swc/helpers@0.5.24))(postcss@8.5.35))
-      webpack: 5.94.0(@swc/core@1.7.22(@swc/helpers@0.5.24))(postcss@8.5.35)
+      terser-webpack-plugin: 5.6.1(@swc/core@1.7.22(@swc/helpers@0.5.24))(lightningcss@1.33.0)(postcss@8.5.35)(webpack@5.94.0(@swc/core@1.7.22(@swc/helpers@0.5.24))(lightningcss@1.33.0)(postcss@8.5.35))
+      webpack: 5.94.0(@swc/core@1.7.22(@swc/helpers@0.5.24))(lightningcss@1.33.0)(postcss@8.5.35)
 
   storybook@10.6.11(@types/react@19.3.4)(prettier@3.5.3)(react@19.3.1):
     dependencies:
@@ -19611,13 +19618,13 @@ snapshots:
     dependencies:
       anynum: 1.0.1
 
-  style-loader@3.3.4(webpack@5.94.0(@swc/core@1.7.22(@swc/helpers@0.5.24))(postcss@8.5.35)):
+  style-loader@3.3.4(webpack@5.94.0(@swc/core@1.7.22(@swc/helpers@0.5.24))(lightningcss@1.33.0)(postcss@8.5.35)):
     dependencies:
-      webpack: 5.94.0(@swc/core@1.7.22(@swc/helpers@0.5.24))(postcss@8.5.35)
+      webpack: 5.94.0(@swc/core@1.7.22(@swc/helpers@0.5.24))(lightningcss@1.33.0)(postcss@8.5.35)
 
-  style-loader@4.0.0(webpack@5.94.0(@swc/core@1.7.22(@swc/helpers@0.5.24))(postcss@8.5.35)):
+  style-loader@4.0.0(webpack@5.94.0(@swc/core@1.7.22(@swc/helpers@0.5.24))(lightningcss@1.33.0)(postcss@8.5.35)):
     dependencies:
-      webpack: 5.94.0(@swc/core@1.7.22(@swc/helpers@0.5.24))(postcss@8.5.35)
+      webpack: 5.94.0(@swc/core@1.7.22(@swc/helpers@0.5.24))(lightningcss@1.33.0)(postcss@8.5.35)
 
   style-to-js@1.1.18:
     dependencies:
@@ -19669,10 +19676,10 @@ snapshots:
 
   supports-preserve-symlinks-flag@1.0.0: {}
 
-  swc-loader@0.1.16(@swc/core@1.7.22(@swc/helpers@0.5.24))(webpack@5.94.0(@swc/core@1.7.22(@swc/helpers@0.5.24))(postcss@8.5.35)):
+  swc-loader@0.1.16(@swc/core@1.7.22(@swc/helpers@0.5.24))(webpack@5.94.0(@swc/core@1.7.22(@swc/helpers@0.5.24))(lightningcss@1.33.0)(postcss@8.5.35)):
     dependencies:
       '@swc/core': 1.7.22(@swc/helpers@0.5.24)
-      webpack: 5.94.0(@swc/core@1.7.22(@swc/helpers@0.5.24))(postcss@8.5.35)
+      webpack: 5.94.0(@swc/core@1.7.22(@swc/helpers@0.5.24))(lightningcss@1.33.0)(postcss@8.5.35)
 
   tabbable@6.2.0: {}
 
@@ -19687,6 +19694,10 @@ snapshots:
   tailwindcss-animate@1.0.7(tailwindcss@3.4.19(tsx@4.23.16)(yaml@2.5.0)):
     dependencies:
       tailwindcss: 3.4.19(tsx@4.23.16)(yaml@2.5.0)
+
+  tailwindcss-animate@1.0.7(tailwindcss@4.3.5):
+    dependencies:
+      tailwindcss: 4.3.5
 
   tailwindcss@3.4.17:
     dependencies:
@@ -19749,15 +19760,16 @@ snapshots:
 
   tapable@2.3.6: {}
 
-  terser-webpack-plugin@5.6.1(@swc/core@1.7.22(@swc/helpers@0.5.24))(postcss@8.5.35)(webpack@5.94.0(@swc/core@1.7.22(@swc/helpers@0.5.24))(postcss@8.5.35)):
+  terser-webpack-plugin@5.6.1(@swc/core@1.7.22(@swc/helpers@0.5.24))(lightningcss@1.33.0)(postcss@8.5.35)(webpack@5.94.0(@swc/core@1.7.22(@swc/helpers@0.5.24))(lightningcss@1.33.0)(postcss@8.5.35)):
     dependencies:
       '@jridgewell/trace-mapping': 0.3.31
       jest-worker: 27.5.1
       schema-utils: 4.3.3
       terser: 5.44.0
-      webpack: 5.94.0(@swc/core@1.7.22(@swc/helpers@0.5.24))(postcss@8.5.35)
+      webpack: 5.94.0(@swc/core@1.7.22(@swc/helpers@0.5.24))(lightningcss@1.33.0)(postcss@8.5.35)
     optionalDependencies:
       '@swc/core': 1.7.22(@swc/helpers@0.5.24)
+      lightningcss: 1.33.0
       postcss: 8.5.35
 
   terser-webpack-plugin@5.6.1(postcss@8.5.35)(webpack@5.94.0(postcss@8.5.35)):
@@ -19859,7 +19871,7 @@ snapshots:
 
   tslib@2.8.1: {}
 
-  tsup@8.5.1(@microsoft/api-extractor@7.61.2(@types/node@26.6.12))(@swc/core@1.7.22(@swc/helpers@0.5.24))(jiti@2.6.1)(postcss@8.5.35)(tsx@4.23.16)(typescript@5.9.3)(yaml@2.5.0):
+  tsup@8.5.1(@microsoft/api-extractor@7.61.2(@types/node@26.6.12))(@swc/core@1.7.22(@swc/helpers@0.5.24))(jiti@2.7.0)(postcss@8.5.35)(tsx@4.23.16)(typescript@5.9.3)(yaml@2.5.0):
     dependencies:
       bundle-require: 5.1.0(esbuild@0.27.7)
       cac: 6.7.14
@@ -19870,7 +19882,7 @@ snapshots:
       fix-dts-default-cjs-exports: 1.0.1
       joycon: 3.1.1
       picocolors: 1.1.1
-      postcss-load-config: 6.0.1(jiti@2.6.1)(postcss@8.5.35)(tsx@4.23.16)(yaml@2.5.0)
+      postcss-load-config: 6.0.1(jiti@2.7.0)(postcss@8.5.35)(tsx@4.23.16)(yaml@2.5.0)
       resolve-from: 5.0.0
       rollup: 4.52.4
       source-map: 0.7.6
@@ -19901,14 +19913,14 @@ snapshots:
 
   tty-browserify@0.0.1: {}
 
-  turbo@2.11.17:
+  turbo@2.11.19:
     optionalDependencies:
-      '@turbo/darwin-64': 2.11.17
-      '@turbo/darwin-arm64': 2.11.17
-      '@turbo/linux-64': 2.11.17
-      '@turbo/linux-arm64': 2.11.17
-      '@turbo/windows-64': 2.11.17
-      '@turbo/windows-arm64': 2.11.17
+      '@turbo/darwin-64': 2.11.19
+      '@turbo/darwin-arm64': 2.11.19
+      '@turbo/linux-64': 2.11.19
+      '@turbo/linux-arm64': 2.11.19
+      '@turbo/windows-64': 2.11.19
+      '@turbo/windows-arm64': 2.11.19
 
   type-fest@2.19.0: {}
 
@@ -20119,7 +20131,7 @@ snapshots:
       d3-time: 3.1.0
       d3-timer: 3.0.1
 
-  vite@6.3.4(@types/node@26.6.12)(jiti@2.6.1)(sass@1.109.0)(terser@5.44.0)(tsx@4.23.16)(yaml@2.5.0):
+  vite@6.3.4(@types/node@26.6.12)(jiti@2.7.0)(lightningcss@1.33.0)(sass@1.109.0)(terser@5.44.0)(tsx@4.23.16)(yaml@2.5.0):
     dependencies:
       esbuild: 0.25.11
       fdir: 6.5.0(picomatch@4.0.3)
@@ -20130,16 +20142,17 @@ snapshots:
     optionalDependencies:
       '@types/node': 26.6.12
       fsevents: 2.3.3
-      jiti: 2.6.1
+      jiti: 2.7.0
+      lightningcss: 1.33.0
       sass: 1.109.0
       terser: 5.44.0
       tsx: 4.23.16
       yaml: 2.5.0
 
-  vitest@4.1.12(@types/node@26.6.12)(@vitest/coverage-v8@4.1.12)(msw@2.7.0(@types/node@26.6.12)(typescript@5.9.3))(vite@6.3.4(@types/node@26.6.12)(jiti@2.6.1)(sass@1.109.0)(terser@5.44.0)(tsx@4.23.16)(yaml@2.5.0)):
+  vitest@4.1.12(@types/node@26.6.12)(@vitest/coverage-v8@4.1.12)(msw@2.7.0(@types/node@26.6.12)(typescript@5.9.3))(vite@6.3.4(@types/node@26.6.12)(jiti@2.7.0)(lightningcss@1.33.0)(sass@1.109.0)(terser@5.44.0)(tsx@4.23.16)(yaml@2.5.0)):
     dependencies:
       '@vitest/expect': 4.1.12
-      '@vitest/mocker': 4.1.12(msw@2.7.0(@types/node@26.6.12)(typescript@5.9.3))(vite@6.3.4(@types/node@26.6.12)(jiti@2.6.1)(sass@1.109.0)(terser@5.44.0)(tsx@4.23.16)(yaml@2.5.0))
+      '@vitest/mocker': 4.1.12(msw@2.7.0(@types/node@26.6.12)(typescript@5.9.3))(vite@6.3.4(@types/node@26.6.12)(jiti@2.7.0)(lightningcss@1.33.0)(sass@1.109.0)(terser@5.44.0)(tsx@4.23.16)(yaml@2.5.0))
       '@vitest/pretty-format': 4.1.12
       '@vitest/runner': 4.1.12
       '@vitest/snapshot': 4.1.12
@@ -20156,7 +20169,7 @@ snapshots:
       tinyexec: 1.3.1
       tinyglobby: 0.2.15
       tinyrainbow: 3.2.0
-      vite: 6.3.4(@types/node@26.6.12)(jiti@2.6.1)(sass@1.109.0)(terser@5.44.0)(tsx@4.23.16)(yaml@2.5.0)
+      vite: 6.3.4(@types/node@26.6.12)(jiti@2.7.0)(lightningcss@1.33.0)(sass@1.109.0)(terser@5.44.0)(tsx@4.23.16)(yaml@2.5.0)
       why-is-node-running: 2.3.0
     optionalDependencies:
       '@types/node': 26.6.12
@@ -20175,7 +20188,7 @@ snapshots:
 
   webidl-conversions@3.0.1: {}
 
-  webpack-dev-middleware@6.1.3(webpack@5.94.0(@swc/core@1.7.22(@swc/helpers@0.5.24))(postcss@8.5.35)):
+  webpack-dev-middleware@6.1.3(webpack@5.94.0(@swc/core@1.7.22(@swc/helpers@0.5.24))(lightningcss@1.33.0)(postcss@8.5.35)):
     dependencies:
       colorette: 2.0.20
       memfs: 3.5.3
@@ -20183,7 +20196,7 @@ snapshots:
       range-parser: 1.2.1
       schema-utils: 4.3.3
     optionalDependencies:
-      webpack: 5.94.0(@swc/core@1.7.22(@swc/helpers@0.5.24))(postcss@8.5.35)
+      webpack: 5.94.0(@swc/core@1.7.22(@swc/helpers@0.5.24))(lightningcss@1.33.0)(postcss@8.5.35)
 
   webpack-hot-middleware@2.26.1:
     dependencies:
@@ -20195,7 +20208,7 @@ snapshots:
 
   webpack-virtual-modules@0.6.2: {}
 
-  webpack@5.94.0(@swc/core@1.7.22(@swc/helpers@0.5.24))(postcss@8.5.35):
+  webpack@5.94.0(@swc/core@1.7.22(@swc/helpers@0.5.24))(lightningcss@1.33.0)(postcss@8.5.35):
     dependencies:
       '@types/estree': 1.0.8
       '@webassemblyjs/ast': 1.14.1
@@ -20205,7 +20218,7 @@ snapshots:
       acorn-import-attributes: 1.9.5(acorn@8.15.0)
       browserslist: 4.29.6
       chrome-trace-event: 1.0.4
-      enhanced-resolve: 5.18.3
+      enhanced-resolve: 5.27.3
       es-module-lexer: 1.7.0
       eslint-scope: 5.1.1
       events: 3.3.0
@@ -20217,7 +20230,7 @@ snapshots:
       neo-async: 2.6.2
       schema-utils: 3.3.0
       tapable: 2.3.0
-      terser-webpack-plugin: 5.6.1(@swc/core@1.7.22(@swc/helpers@0.5.24))(postcss@8.5.35)(webpack@5.94.0(@swc/core@1.7.22(@swc/helpers@0.5.24))(postcss@8.5.35))
+      terser-webpack-plugin: 5.6.1(@swc/core@1.7.22(@swc/helpers@0.5.24))(lightningcss@1.33.0)(postcss@8.5.35)(webpack@5.94.0(@swc/core@1.7.22(@swc/helpers@0.5.24))(lightningcss@1.33.0)(postcss@8.5.35))
       watchpack: 2.4.4
       webpack-sources: 3.3.3
     transitivePeerDependencies:
@@ -20244,7 +20257,7 @@ snapshots:
       acorn-import-attributes: 1.9.5(acorn@8.15.0)
       browserslist: 4.29.6
       chrome-trace-event: 1.0.4
-      enhanced-resolve: 5.18.3
+      enhanced-resolve: 5.27.3
       es-module-lexer: 1.7.0
       eslint-scope: 5.1.1
       events: 3.3.0

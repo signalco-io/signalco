@@ -25,7 +25,8 @@ import { Alert } from '@signalco/ui/Alert';
 import { camelToSentenceCase, HttpOperation, ObjectDictAny, objectWithKey } from '@signalco/js';
 import { useSearchParam } from '@signalco/hooks/useSearchParam';
 import { usePromise } from '@enterwell/react-hooks';
-import { isDeveloper } from '../../../../src/services/EnvProvider';
+import { PageHeader } from '../../../../components/pages/PageHeader';
+import { Container } from '@signalco/ui-primitives/Container';
 
 function HttpOperationChip(props: { operation?: HttpOperation | undefined, small?: boolean }) {
     const color = ({
@@ -525,6 +526,7 @@ function Actions(props: ActionsProps) {
                                     background: 'transparent',
                                     padding: '0.5em'
                                 }}
+                                aria-label="Request body"
                                 value={requestBodyValue}
                                 onChange={(e) => setRequestBodyValue(e.target.value)}
                                 rows={10} />
@@ -547,6 +549,7 @@ function Actions(props: ActionsProps) {
                         {/* TODO: Use CodeEditor component with language */}
                         {/* <CodeEditor language="json" code={response || 'Empty response'} height={200} readonly /> */}
                         <textarea
+                            aria-label="Response body"
                             value={response || 'Empty response'}
                             readOnly={true}
                             rows={10} />
@@ -564,34 +567,29 @@ async function getOpenApiDoc(url: string) {
 const ApiContext = createContext<OpenAPIV3.Document | undefined>(undefined);
 
 export default function DocsApiPage() {
-    const url = isDeveloper
-        ? 'https://api.signalco.dev/api/swagger.json'
-        : 'https://api.signalco.io/api/swagger.json';
-    const apiRequest = useCallback(() => getOpenApiDoc(url), [url]);
+    const apiRequest = useCallback(() => getOpenApiDoc('https://api.signalco.io/api/swagger.json'), []);
     const { item: api, isLoading, error } = usePromise<OpenAPIV3.Document>(apiRequest);
-
-    console.debug('OpenAPI scheme: ', api);
 
     return (
         <ApiContext.Provider value={api}>
-            <Stack spacing={1}>
-                {error && (
+            <Container className="mb-10">
+                <PageHeader title="API reference" description="Browse endpoints, inspect parameters and send requests to the Signalco API." />
+            </Container>
+            <div className="site-panel mx-auto max-w-[1536px] overflow-x-auto p-4">
+                {error ? (
                     <Alert color="danger">
-                        <Typography bold>{'Couldn\'t load OpenAPI documentation'}</Typography>
-                        <Typography level="body2">{error}</Typography>
+                        <Typography bold>Unable to load the API reference.</Typography>
+                        <a className="underline" href="https://api.signalco.io/api/swagger.json">Open the OpenAPI document</a>
                     </Alert>
-                )}
-                <SplitView>
+                ) : (
                     <Loadable isLoading={isLoading || !api} loadingLabel="Loading API">
-                        <Suspense>
-                            <Nav />
-                        </Suspense>
+                        <SplitView>
+                            <Suspense><Nav /></Suspense>
+                            <Suspense><Route /></Suspense>
+                        </SplitView>
                     </Loadable>
-                    <Suspense>
-                        <Route />
-                    </Suspense>
-                </SplitView>
-            </Stack>
+                )}
+            </div>
         </ApiContext.Provider>
     );
 }

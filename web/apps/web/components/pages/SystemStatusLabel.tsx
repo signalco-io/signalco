@@ -22,15 +22,15 @@ export function SystemStatusLabel() {
     const { item } = usePromise(fetchChecklySignalcoSystemStatus);
 
     let status: 'operational' | 'major' | 'partial' | 'degraded' = 'operational';
-    let statusText = 'All systems operational';
+    let statusText = item ? 'All systems operational' : 'System status';
     if (item) {
-        if (item?.totalFailing ?? 0 >= 3) {
+        if ((item.totalFailing ?? 0) >= 3) {
             status = 'major';
             statusText = 'Major outage';
-        } else if (item?.totalFailing ?? 0 > 0) {
+        } else if ((item.totalFailing ?? 0) > 0) {
             status = 'partial';
             statusText = 'Some systems are experiencing issues';
-        } else if (item?.totalDegraded ?? 0 > 0) {
+        } else if ((item.totalDegraded ?? 0) > 0) {
             status = 'degraded';
             statusText = 'Some systems are experiencing issues';
         }
@@ -40,8 +40,9 @@ export function SystemStatusLabel() {
         <Link href="https://status.signalco.io">
             <Row alignItems="center" spacing={1}>
                 <div className={cx(
-                    'h-2 w-2 rounded-full bg-green-500',
-                    status === 'operational' && 'bg-green-500',
+                    'h-2 w-2 rounded-full',
+                    !item && 'bg-muted-foreground',
+                    item && status === 'operational' && 'bg-green-500',
                     status === 'degraded' && 'bg-yellow-500',
                     status === 'partial' && 'bg-yellow-500',
                     status === 'major' && 'bg-red-500'

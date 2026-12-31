@@ -1,27 +1,10 @@
-'use client';
-
-import { useState } from 'react';
 import Image from 'next/image';
 
-export type ChannelLogoProps = {
-    channelName: string;
-    label?: string;
-};
-
-export default function ChannelLogo({ channelName, label }: ChannelLogoProps) {
-    const [noLogo, setNoLogo] = useState(false);
-    const logoUrl = noLogo
-        ? '/assets/channels/logos/no-logo.png'
-        : `/assets/channels/logos/${channelName}.png`;
-
+export default function ChannelLogo({ channelName }: { channelName: string }) {
     return (
-        <Image
-            src={logoUrl}
-            quality={90}
-            alt={`${label ?? channelName}`}
-            width={64}
-            height={64}
-            style={{ objectFit: 'contain' }}
-            onError={() => setNoLogo(true)} />
+        <span className="grid size-14 shrink-0 place-items-center rounded-xl border bg-white p-2">
+            <Image src={`/assets/channels/logos/${channelName}.png`} alt="" width={40} height={40}
+                unoptimized className="size-full object-contain" />
+        </span>
     );
 }

@@ -1,17 +1,5 @@
-import { KnownPages } from '../../../src/knownPages';
-
 export const channelsFaq = [
-    {
-        component: 'Faq1',
-        header: 'FAQ',
-        description: 'Find answers to common questions about signalco channels.',
-        ctas: [
-            { label: 'Contact', href: KnownPages.Contact },
-        ],
-        features: [
-            { id: 'channel', header: 'What is Channel?', description: 'Channel is Entity that contains all information required for connected online service, application or device. Channels can execute actions directly or contain connected entities to manage.' },
-            { id: 'entities', header: 'What are Entities?', description: 'Entity is a thing you want to automate in signalco. This can be is online service connected to signalco, smart device, your custom space, automation process, etc.' },
-            { id: 'executions', header: 'What are Executions?', description: 'Execution is when one of your automation processes executes one action (e.g.: when automation sends an email when new subscribes is added to a list).' },
-        ]
-    }
+    { id: 'channel', header: 'What is a channel?', description: 'A channel connects a service, app or device to Signalco. Some channels run actions directly. Others give you access to several devices, like all the lights connected to a bridge.' },
+    { id: 'entities', header: 'What is an entity?', description: 'An entity is something you manage in Signalco, such as a device, online service, space or process.' },
+    { id: 'executions', header: 'What is an execution?', description: 'Each action a process runs counts as one execution. For example, sending a welcome email when someone joins a list uses one execution.' }
 ];

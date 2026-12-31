@@ -44,12 +44,12 @@ function Newsletter() {
         return null;
 
     return (
-        <form action={subscribe}>
+        <form action={subscribe} className="site-panel p-6 md:p-10">
             <HCaptcha ref={hcaptchaRef} size="invisible" sitekey={key} />
             <Stack spacing={4}>
-                <Typography level="h4">{'What\'s new?'}</Typography>
+                <h2 className="site-heading">{'What\'s new?'}</h2>
                 <Stack spacing={1}>
-                    <Typography>{'We\'ll get back to you with awesome news and updates.'}</Typography>
+                    <Typography>{'Get Signalco news and product updates by email.'}</Typography>
                     <GentleSlide collapsedWhenHidden appear={!subscribed} duration={200}>
                         {!subscribed && <Row spacing={1}>
                             <Input

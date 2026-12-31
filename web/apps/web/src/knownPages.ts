@@ -1,10 +1,6 @@
-import { isDeveloper } from './services/EnvProvider';
-
-const domainTld = isDeveloper ? 'dev' : 'io';
-
 export const KnownPages = {
-    AppChannels: `https://app.signalco.${domainTld}/channels`,
-    App: `https://app.signalco.${domainTld}`,
+    AppChannels: 'https://app.signalco.io/channels',
+    App: 'https://app.signalco.io',
     Channels: '/channels',
     Pricing: '/pricing',
     Station: '/station',
@@ -13,7 +9,7 @@ export const KnownPages = {
     Products: '/products',
     Contact: '/contact',
     DocsApi: '/docs/api',
-    UiDocs: `https://ui.signalco.${domainTld}`,
+    UiDocs: 'https://ui.signalco.io',
     Status: 'https://status.signalco.io',
     LegalPrivacyPolicy: '/legal/privacy-policy',
     LegalTermsOfService: '/legal/terms-of-service',
