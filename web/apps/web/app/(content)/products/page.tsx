@@ -11,6 +11,7 @@ const products = [
     { id: 'brandgrab', tags: ['platform'], name: 'Brand Grab', logo: undefined, url: 'https://brandgrab.io' },
     { id: 'uier', tags: ['platform'], name: 'uier', logo: undefined, url: 'https://uier.io' },
     { id: 'modrobots', tags: ['platform'], name: 'MODROBOTS', logo: 'https://modrobots.com/android-chrome-192x192.png', url: 'https://modrobots.com' },
+    { id: 'prompts', tags: ['platform'], name: 'Prompts', icon: 'https://prompts.signalco.io/mark.svg', url: 'https://prompts.signalco.io' },
 
     { id: 'mutex', tags: ['apiaas'], name: 'Mutex', logo: undefined, url: 'https://mutex.api.signalco.io' },
     { id: 'remotebrowser', tags: ['apiaas'], name: 'Remote Browser', logo: undefined, url: 'https://browser.api.signalco.io' },
@@ -29,14 +30,18 @@ function GridSection({ header, subHeader, tag }: { header: string, subHeader?: s
             <PageCenterHeader secondary subHeader={subHeader}>
                 {header}
             </PageCenterHeader>
-            <div className="grid grid-cols-4 gap-12">
+            <div className="grid grid-cols-2 gap-4 md:grid-cols-4 lg:gap-8 xl:gap-12">
                 {products.filter(p => p.tags.includes(tag)).map(product => (
-                    <Card key={product.id}
-                        className="flex aspect-square h-full items-center justify-center bg-cover bg-no-repeat bg-blend-color-dodge [background-color:#f3f3f3] dark:bg-blend-color-burn dark:[background-color:#0a0a0a]"
-                        style={{ backgroundImage: `url(${product.logo})` }}
-                        href={product.url}>
-                        <Typography level="h3">{product.name}</Typography>
-                    </Card>
+                    <a key={product.id} href={product.url} className="rounded-lg focus-visible:outline-offset-4">
+                        <Card
+                            className="flex aspect-square items-center justify-center bg-cover bg-no-repeat bg-blend-color-dodge [background-color:#f3f3f3] hover:border-current dark:bg-blend-color-burn dark:[background-color:#0a0a0a]"
+                            style={product.logo ? { backgroundImage: `url(${product.logo})` } : undefined}>
+                            <Typography level="h3" className="flex items-center gap-2 text-base sm:text-2xl md:text-xl lg:text-2xl xl:text-3xl">
+                                {product.icon && <img src={product.icon} width={36} height={36} alt="" className="size-[1.2em] dark:invert" />}
+                                {product.name}
+                            </Typography>
+                        </Card>
+                    </a>
                 ))}
             </div>
         </section>
