@@ -1,6 +1,8 @@
+export const metadata = { title: 'Privacy Policy | Signalco' };
+
 export default function PrivacyPolicy() {
     return (
-        <article className="prose mx-auto mt-12 max-w-3xl">
+        <article className="site-article prose dark:prose-invert lg:prose-lg">
             <h1 id="privacy-policy">Privacy Policy</h1>
             <p>Your privacy is important to us. It is Signalco&#39;s policy to respect your privacy and comply with any applicable law and regulation regarding any personal information we may collect about you, including across our website, <a href="https://www.signalco.io">https://www.signalco.io</a>, and other sites we own and operate.</p>
             <p>Personal information is any information about you which can be used to identify you. This includes information about you as a person (such as name, address, and date of birth), your devices, payment details, and even information about how you use a website or online service.</p>

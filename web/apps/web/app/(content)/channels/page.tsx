@@ -1,28 +1,21 @@
 import { Suspense } from 'react';
-import { Stack } from '@signalco/ui-primitives/Stack';
-import { SectionsView } from '@signalco/cms-core/SectionsView';
-import { sectionsComponentRegistry } from '../page';
-import PageCenterHeader from '../../../components/pages/PageCenterHeader';
+import { PageHeader } from '../../../components/pages/PageHeader';
+import { Faq } from '../../../components/pages/Faq';
 import CtaSection from '../../../components/pages/CtaSection';
 import ChannelsGallery from '../../../components/channels/ChannelsGallery';
 import { channelsFaq } from './data';
 
+export const metadata = { title: 'Channels | Signalco' };
+
 export default function ChannelsPage() {
     return (
-        <Stack spacing={8}>
-            <Stack spacing={4}>
-                <PageCenterHeader level="h1" subHeader="List of all channels available on signalco">
-                    Channels
-                </PageCenterHeader>
-                <Suspense>
-                    <ChannelsGallery />
-                </Suspense>
-            </Stack>
-            <SectionsView
-                sectionsData={channelsFaq}
-                componentsRegistry={sectionsComponentRegistry}
-            />
+        <div className="space-y-12">
+            <PageHeader title="Channels" description="Find the apps, services and devices you can connect to Signalco." />
+            <Suspense fallback={<p role="status">Loading channels…</p>}>
+                <ChannelsGallery />
+            </Suspense>
+            <Faq questions={channelsFaq} />
             <CtaSection />
-        </Stack >
+        </div>
     );
 }

@@ -1,20 +1,16 @@
-import { Typography } from '@signalco/ui-primitives/Typography';
-import { Stack } from '@signalco/ui-primitives/Stack';
-import { Card } from '@signalco/ui-primitives/Card';
-import { NavigatingButton } from '@signalco/ui/NavigatingButton';
+import { ArrowUpRight } from '@signalco/ui-icons';
 import { KnownPages } from '../../src/knownPages';
+import art from './art.module.css';
 
 export default function CtaSection() {
     return (
-        <Card className="bg-transparent py-8">
-            <Stack alignItems="center" spacing={4}>
-                <Typography level="h4" component="p">Automate your life</Typography>
-                <Typography>Focus on things that matter to you.</Typography>
-                <Stack spacing={1}>
-                    <NavigatingButton href={KnownPages.App} size="lg">Start now for free</NavigatingButton>
-                    <Typography level="body2" center>No credit card required</Typography>
-                </Stack>
-            </Stack>
-        </Card>
+        <section className="site-panel relative isolate flex flex-wrap items-center justify-between gap-6 overflow-hidden p-6 sm:p-10">
+            <div className={`${art.art} ${art.signalco} pointer-events-none absolute! inset-y-0 right-0 -z-10 w-1/3 mask-l-from-10% mask-l-to-100% md:w-1/2`} />
+            <div>
+                <h2 className="site-heading">Automate your first routine</h2>
+                <p className="site-copy mt-2">Start for free. No credit card required.</p>
+            </div>
+            <a className="site-button border border-white/40" href={KnownPages.App}>Get started <ArrowUpRight size={18} /></a>
+        </section>
     );
 }

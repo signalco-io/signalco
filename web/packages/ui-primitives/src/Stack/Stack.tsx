@@ -16,7 +16,7 @@ const Stack = forwardRef<HTMLDivElement, StackProps>(({ spacing, alignItems, jus
                 alignItems === 'start' && 'items-start',
                 alignItems === 'center' && 'items-center',
                 (!alignItems || alignItems === 'stretch') && 'items-stretch',
-                Boolean(spacing) && 'gap-[--s-gap]',
+                Boolean(spacing) && 'gap-[var(--s-gap)]',
                 justifyContent === 'start' && 'justify-start',
                 justifyContent === 'center' && 'justify-center',
                 justifyContent === 'end' && 'justify-end',

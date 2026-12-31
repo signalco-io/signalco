@@ -1,188 +1,56 @@
-import React, { memo } from 'react';
 import Link from 'next/link';
-import Image from 'next/image';
-import { Stack } from '@signalco/ui-primitives/Stack';
-import { Check } from '@signalco/ui-icons';
-import { SectionsView } from '@signalco/cms-core/SectionsView';
-import { SectionData } from '@signalco/cms-core/SectionData';
-import { Pricing1 } from '@signalco/cms-components-marketing/Pricing';
-import { Heading1 } from '@signalco/cms-components-marketing/Heading';
-import { Feature2, Feature3, Feature4 } from '@signalco/cms-components-marketing/Feature';
-import { Faq1 } from '@signalco/cms-components-marketing/Faq';
-import { isDeveloper } from '../../src/services/EnvProvider';
+import { ArrowRight, ArrowUpRight } from '@signalco/ui-icons';
+import { channelsData } from '@signalco/data/data';
 import { KnownPages } from '../../src/knownPages';
 import { NewsletterSection } from '../../components/views/NewsletterSection';
-import DiscoverVisual from '../../components/pages/landing/visuals/DiscoverVisual';
-import CtaSection from '../../components/pages/CtaSection';
-import SignalcoLogotype from '../../components/icons/SignalcoLogotype';
+import { FeatureCards } from '../../components/pages/Cards';
+import { Routines } from '../../components/pages/Routines';
+import { Plans } from '../../components/pages/Plans';
+import ChannelLogo from '../../components/channels/ChannelLogo';
 
-export const sectionsComponentRegistry = {
-    'Heading1': memo(Heading1),
-    'Feature2': memo(Feature2),
-    'Feature3': memo(Feature3),
-    'Feature4': memo(Feature4),
-    'Pricing1': memo(Pricing1),
-    'Faq1': memo(Faq1)
-};
-
-const integrationsList = [
-    { name: 'Samsung', img: '/assets/logos/samsunglogo.png', scale: 3.5, url: '/channels/samsung' },
-    { name: 'Xiaomi', img: '/assets/logos/xiaomilogo.png', scale: 1, url: '/channels/xiaomi' },
-    { name: 'Philips Hue', img: '/assets/logos/huelogo.png', scale: 1.6, url: '/channels/philipshue' },
-    { name: 'Zigbee2MQTT', img: '/assets/logos/z2mlogo.png', scale: 1, url: '/channels/zigbee2mqtt' },
-    { name: 'iRobot', img: '/assets/logos/irobotlogo.png', scale: 2.5, url: '/channels/irobot' },
-    { name: 'GitHub', img: '/assets/logos/githublogo.png', scale: 2, url: '/channels/github-app' },
-    // { name: "Tasmota", img: "/assets/logos/tasmotalogo.png", scale: 1, page: '/channels/tasmota' },
-];
-
-const integrationsLogoSize = 60;
-
-export const sectionPricing = [
-    {
-        component: 'Pricing1',
-        tagline: 'Pricing',
-        header: 'Flexible Pricing Plans for Everyone',
-        description: 'Choose a pricing plan that suits your needs and budget.',
-        features: [
-            {
-                features: [
-                    {
-                        asset: <Check />,
-                        header: '10 entities',
-                    },
-                    {
-                        asset: <Check />,
-                        header: '2,000 executions',
-                    },
-                    {
-                        asset: <Check />,
-                        header: 'No credit card required',
-                    },
-                ],
-                ctas: [
-                    { label: 'Start for Free', href: KnownPages.App },
-                ]
-            },
-            {
-                header: 'Plus',
-                description: 'When free isn\'t enough...',
-                asset: '€2/mo',
-                features: [
-                    { asset: <Check />, header: '20 entities' },
-                    { asset: <Check />, header: '10,000 executions' },
-                    { asset: <Check />, header: '7 day history' },
-                ],
-                // ctas: [
-                //     { label: 'Get Started', href: KnownPages.AppSettingsAccountBillingPlans },
-                // ]
-            },
-            {
-                header: 'Pro',
-                description: 'Pro plan scales with you',
-                asset: '€5/mo',
-                features: [
-                    { asset: <Check />, header: '50 entities' },
-                    { asset: <Check />, header: '50,000 executions' },
-                    { asset: <Check />, header: '30 day history' }
-                ],
-                // ctas: [
-                //     { label: 'Start like a Pro', href: KnownPages.AppSettingsAccountBillingPlans, secondary: true },
-                // ]
-            }
-        ]
-    }
-];
-
-const sectionsData: SectionData[] = [
-    {
-        component: 'Heading1',
-        tagline: 'Automate your life',
-        // header: 'Signalco',
-        description: <SignalcoLogotype width={220} />,
-        ctas: [
-            { label: 'Get Started', href: '/runs' },
-        ],
-    },
-    {
-        component: 'Feature2',
-        tagline: 'Discover',
-        header: 'All your services and devices in one place',
-        features: [
-            {
-                header: 'Bring together',
-                description: 'Every service and device is useful by itself, but the real magic happens when you bring them all together.'
-            }, {
-                header: 'Connect',
-                description: 'Connect a wide range of devices and services, from Smart Home and IoT devices to productivity tools and social apps.'
-            }, {
-                header: 'Automation',
-                description: 'Repetitive tasks are boring. Automate so you can focus on things that matter to you.'
-            }
-        ],
-        asset: <DiscoverVisual />,
-    },
-    {
-        component: 'Feature4',
-        features: [
-            { header: '8', description: 'INTEGRATIONS' },
-            { header: '500+', description: 'AUTOMATIONS PER DAY' },
-            { header: '2000+', description: 'SUPPORTED DEVICES' },
-        ]
-    },
-    {
-        component: 'Feature3',
-        tagline: 'FEATURED INTEGRATIONS',
-        features: integrationsList.map(channel => (
-            {
-                asset: (
-                    <Link key={channel.name} href={channel.url} className="text-center transition-opacity duration-200 hover:opacity-75">
-                        <Image
-                            alt={channel.name}
-                            src={channel.img}
-                            width={`${integrationsLogoSize * channel.scale}`}
-                            height={`${integrationsLogoSize * channel.scale}`} />
-                    </Link>
-                )
-            }
-        ))
-    },
-    {
-        component: 'Feature2',
-        tagline: 'Visualize',
-        header: 'See your services in new light',
-        description: 'Visualize your services and devices in a way that makes sense to you. Create your own custom views and dashboards.',
-        features: [
-            {
-                header: 'Morning routine',
-                description: 'Raise the blinds, turn on the coffee machine, and start your day with a single tap.',
-            }, {
-                header: 'Movie night',
-                description: 'Dim the lights, turn on the projector, and start the movie with a single command.',
-            }, {
-                header: 'Work mode',
-                description: 'Turn off the notifications, set the mood lighting, and focus on work.',
-            }
-        ],
-        // TODO: Use interactive visual
-        asset: (
-            <>
-                <Image className="image--light" src={'/images/playpitch.png'} alt="Play" quality={100} width={511} height={684} />
-                <Image className="image--dark" src={'/images/playpitch-dark.png'} alt="Play" quality={100} width={511} height={684} />
-            </>
-        )
-    },
-    ...sectionPricing
-];
+const featured = ['samsung', 'xiaomi', 'philipshue', 'zigbee2mqtt', 'irobot', 'github-app'];
 
 export default function LandingPage() {
     return (
-        <Stack>
-            <SectionsView
-                sectionsData={sectionsData}
-                componentsRegistry={sectionsComponentRegistry}
-                debug={isDeveloper} />
-            <CtaSection />
+        <div className="space-y-16 md:space-y-24">
+            <section className="grid items-center gap-9 lg:grid-cols-[0.9fr_1.1fr] lg:gap-16">
+                <div>
+                    <h1 className="site-title text-5xl md:text-7xl xl:text-8xl">Automate your life</h1>
+                    <p className="site-copy mt-6 max-w-md text-lg md:text-xl">
+                        Connect your apps and devices. Build routines that run together, from your first coffee to movie night.
+                    </p>
+                    <div className="mt-8 flex flex-wrap items-center gap-5">
+                        <a className="site-button" href={KnownPages.App}>Start for free <ArrowUpRight size={18} /></a>
+                        <Link className="flex items-center gap-2 text-sm font-medium" href={KnownPages.Features}>Explore features <ArrowRight size={16} /></Link>
+                    </div>
+                </div>
+                <Routines />
+            </section>
+            <section>
+                <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
+                    <h2 className="site-heading">Featured channels</h2>
+                    <Link href={KnownPages.Channels} className="flex items-center gap-2 text-sm">All channels <ArrowRight size={16} /></Link>
+                </div>
+                <div className="grid grid-cols-3 gap-3 md:grid-cols-6">
+                    {channelsData.filter(c => featured.includes(c.channelName)).map(({ channelName, label }) => (
+                        <Link key={channelName} href={`/channels/${channelName}`} className="site-panel flex flex-col items-center gap-3 px-1 py-5 text-center text-xs font-medium hover:border-foreground/40 sm:text-sm">
+                            <ChannelLogo channelName={channelName} />{label}
+                        </Link>
+                    ))}
+                </div>
+            </section>
+            <section>
+                <h2 className="site-heading mb-6">How it works</h2>
+                <FeatureCards />
+            </section>
+            <section>
+                <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
+                    <h2 className="site-heading">Plans and pricing</h2>
+                    <Link href={KnownPages.Pricing} className="flex items-center gap-2 text-sm">Compare plans <ArrowRight size={16} /></Link>
+                </div>
+                <Plans />
+            </section>
             <NewsletterSection />
-        </Stack>
+        </div>
     );
 }

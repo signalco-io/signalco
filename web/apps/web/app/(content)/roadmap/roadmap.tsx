@@ -1,86 +1,42 @@
-import { PropsWithChildren } from 'react';
-import { Typography } from '@signalco/ui-primitives/Typography';
-import { Stack } from '@signalco/ui-primitives/Stack';
-import { cx } from '@signalco/ui-primitives/cx';
-import { Container } from '@signalco/ui-primitives/Container';
-import { Card } from '@signalco/ui-primitives/Card';
-import { Button } from '@signalco/ui-primitives/Button';
-import { Up } from '@signalco/ui-icons';
-import { NavigatingButton } from '@signalco/ui/NavigatingButton';
-import { Loadable } from '@signalco/ui/Loadable';
-import { ItemsShowMore } from '@signalco/ui/FilterList';
-import { camelToSentenceCase, orderBy } from '@signalco/js';
-import { RoadmapItem as RoadmapItemModel, RoadmapItemStatus } from '../../api/github/[owner]/[repo]/issues/route';
-import PageCenterHeader from '../../../components/pages/PageCenterHeader';
+import { ArrowUpRight, Up } from '@signalco/ui-icons';
+import type { RoadmapItem, RoadmapItemStatus } from '../../api/github/[owner]/[repo]/issues/route';
 
-const statusOrderedList: RoadmapItemStatus[] = ['inProgress', 'inQueue', 'planned', 'triage', 'completed'];
+const stages: [RoadmapItemStatus, string][] = [
+    ['inProgress', 'In progress'], ['inQueue', 'In queue'], ['planned', 'Planned'],
+    ['triage', 'Triage'], ['completed', 'Completed']
+];
 
-function VoteButton({ votes, readonly, size = 'md' }: { votes?: number | undefined, readonly?: boolean, size?: 'sm' | 'md' }) {
-    if (readonly) {
-        return (
-            <Card className="aspect-square w-10 rounded-sm text-center">
-                <span className="leading-10">{votes ?? 'Vote'}</span>
-            </Card>
-        )
-    }
-
+export default function Roadmap({ items }: { items: RoadmapItem[] }) {
     return (
-        <Button
-            size="sm"
-            style={{
-                paddingLeft: size === 'sm' ? 8 : undefined,
-                paddingRight: size === 'sm' ? 8 : undefined
-            }}>
-            <Stack alignItems="center" spacing={size === 'sm' ? 0 : 1} style={{ paddingTop: size === 'sm' ? 0 : 4 }}>
-                <Up />
-                <span className={cx(
-                    'pb-4',
-                    size === 'sm' && 'pb-1'
-                )}>{votes ?? 'Vote'}</span>
-            </Stack>
-        </Button>
-    );
-}
-
-function RoadmapItem({ item }: { item: RoadmapItemModel }) {
-    return (
-        <div key={item.title} className="flex h-full items-center gap-2">
-            <VoteButton votes={item.votes} readonly={true} size="sm" />
-            {item.href ? (
-                <NavigatingButton hideArrow href={item.href}>{item.title}</NavigatingButton>
-            ) : (
-                <Typography level="body2" noWrap>{item.title}</Typography>
-            )}
+        <div className="grid items-start gap-5 md:grid-cols-2 xl:grid-cols-3">
+            {stages.map(([status, title]) => {
+                const issues = items.filter(item => item.status === status).sort((a, b) => (b.votes ?? 0) - (a.votes ?? 0));
+                const rows = issues.map(({ href, title, votes }) => (
+                    <li key={href ?? title} className="flex items-center gap-3 border-t py-4">
+                        <span className="inline-flex items-center gap-1 rounded-lg bg-muted p-2 text-xs" aria-label={`${votes ?? 0} votes`}>
+                            <Up size={14} /> {votes ?? 0}
+                        </span>
+                        <a className="flex flex-1 items-center justify-between gap-2 text-sm wrap-anywhere hover:underline" href={href}>
+                            {title}<ArrowUpRight size={16} className="shrink-0" />
+                        </a>
+                    </li>
+                ));
+                return (
+                    <section key={status} className="site-panel px-5 pb-2">
+                        <h2 className="flex items-center justify-between py-5 text-lg font-semibold">
+                            {title} <span className="text-sm text-muted-foreground">{issues.length}</span>
+                        </h2>
+                        {!rows.length && <p className="site-copy border-t py-4 text-sm">No issues in this stage.</p>}
+                        <ul>{rows.slice(0, 5)}</ul>
+                        {rows.length > 5 && (
+                            <details>
+                                <summary className="py-2 text-sm font-medium">More issues ({rows.length - 5})</summary>
+                                <ul>{rows.slice(5)}</ul>
+                            </details>
+                        )}
+                    </section>
+                );
+            })}
         </div>
-    );
-}
-
-export default function Roadmap({ items, error, isLoading }: { items: RoadmapItemModel[] | undefined, error?: string | undefined, isLoading?: boolean | undefined }) {
-    return (
-        <Container maxWidth="sm">
-            <Stack spacing={4}>
-                <PageCenterHeader level="h1" subHeader="Help us by voting our roadmap.">
-                    Roadmap
-                </PageCenterHeader>
-                <Loadable error={error} isLoading={isLoading} loadingLabel={'Loading items'}>
-                    <Stack spacing={2}>
-                        {statusOrderedList.map(status => (
-                            <Stack spacing={2} key={status}>
-                                <Typography level="h5">{camelToSentenceCase(status)}</Typography>
-                                <ItemsShowMore
-                                    truncate={5}
-                                    itemsWrapper={({ children }: PropsWithChildren) => <Stack spacing={1}>{children}</Stack>}
-                                    loadingLabel={'Loading roadmap'}
-                                    noItemsPlaceholder={'Empty at the moment'}>
-                                    {orderBy(items?.filter(item => item.status === status) ?? [], (a: RoadmapItemModel, b: RoadmapItemModel) => (b.votes ?? 0) - (a.votes ?? 0)).map((item: RoadmapItemModel) => (
-                                        <RoadmapItem key={item.title} item={item} />
-                                    ))}
-                                </ItemsShowMore>
-                            </Stack>
-                        ))}
-                    </Stack>
-                </Loadable>
-            </Stack>
-        </Container>
     );
 }

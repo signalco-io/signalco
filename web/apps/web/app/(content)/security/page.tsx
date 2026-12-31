@@ -1,114 +1,28 @@
-import { Typography } from '@signalco/ui-primitives/Typography';
-import { Stack } from '@signalco/ui-primitives/Stack';
-import { Container } from '@signalco/ui-primitives/Container';
-import { Card, CardContent } from '@signalco/ui-primitives/Card';
-import { Avatar } from '@signalco/ui-primitives/Avatar';
-import { Shield, Lock, Euro } from '@signalco/ui-icons';
-import { SectionsView } from '@signalco/cms-core/SectionsView';
-import { sectionsComponentRegistry } from '../page';
-import { KnownPages } from '../../../src/knownPages';
-import PageCenterHeader from '../../../components/pages/PageCenterHeader';
+import { Lock, Shield, Cloud } from '@signalco/ui-icons';
+import { PageHeader } from '../../../components/pages/PageHeader';
+import { Cards } from '../../../components/pages/Cards';
 import CtaSection from '../../../components/pages/CtaSection';
+import { Faq } from '../../../components/pages/Faq';
 
-const securityFaq = [
-    {
-        component: 'Faq1',
-        header: 'FAQ',
-        description: 'Find answers to common questions about signalco security.',
-        ctas: [
-            { label: 'Contact', href: KnownPages.Contact },
-        ],
-        features: [
-            {
-                id: 'isSignalcoSecure',
-                header: 'Is signalco secure?',
-                description: 'Yes. We take security very seriously. We use industry standard security practices to ensure your data is safe.'
-            },
-            {
-                id: 'gdprConpliant',
-                header: 'Is signalco GDPR compliant?',
-                description: 'Yes. We are fully GDPR compliant. We only store data that is required to provide our services and you opt-in to provide to us. For more details about see our privacy policy.'
-            },
-            {
-                id: 'dataOwnership',
-                header: 'Who owns my data?',
-                description: 'You own your data. We only store data that is required to provide our services and you opt-in to provide to us. You can at any time request to delete your data from signalco. For more details about see our privacy policy.'
-            },
-            {
-                id: 'dataEncryption',
-                header: 'Is my data encrypted?',
-                description: 'Yes. All data is encrypted in transit (HTTPS/TLS) and at rest (AES-256).'
-            },
-            {
-                id: 'dataStorage',
-                header: 'Where is my data stored?',
-                description: 'Your data is stored in the West Europe. We are using Azure cloud services to store your data. We are working on adding more regions in the future.'
-            }
-        ]
-    }
-];
+export const metadata = { title: 'Security | Signalco' };
 
-const securityShortFeatures = [
-    {
-        icon: <Lock />,
-        header: 'Encrypted by default',
-        description: 'All data is encrypted in transit (HTTPS/TLS) and at rest (AES-256).'
-    },
-    {
-        icon: <Euro />,
-        header: 'GDPR compliant',
-        description: 'We are fully GDPR compliant, both in EU and globally.'
-    },
-    {
-        icon: <Shield />,
-        header: 'Data storage',
-        description: 'Your data is stored in the West Europe in Microsoft Azure data centers.'
-    }
-];
-
-function InformationalCardShort({ icon, header, description }: { icon?: React.ReactNode, header: string, description: string }) {
+export default function Page() {
     return (
-        <Card>
-            <CardContent>
-                <div className="flex flex-row pt-2">
-                    {icon && (
-                        <Avatar className="mr-4">
-                            {icon}
-                        </Avatar>
-                    )}
-                    <div>
-                        <h2 className="text-xl font-bold">{header}</h2>
-                        <Typography level="body2" tertiary>{description}</Typography>
-                    </div>
-                </div>
-            </CardContent>
-        </Card>
-    )
-}
-
-export default function SecurityPage() {
-    return (
-        <Stack spacing={8}>
-            <Container maxWidth="xs">
-                <PageCenterHeader level="h1" subHeader="We take security very seriously. We use industry standard security practices to ensure your data is safe.">
-                    Security
-                </PageCenterHeader>
-            </Container>
-            <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
-                {securityShortFeatures.map((feature) => (
-                    <InformationalCardShort
-                        key={feature.header}
-                        icon={feature.icon}
-                        header={feature.header}
-                        description={feature.description}
-                    />
-                ))}
-            </div>
-            <SectionsView
-                sectionsData={[...securityFaq]}
-                componentsRegistry={sectionsComponentRegistry}
-            />
+        <div className="space-y-12">
+            <PageHeader title="Security" description="How Signalco stores and protects your data." />
+            <Cards items={[
+                { title: 'Encryption', icon: <Lock />, description: 'Signalco encrypts data in transit with HTTPS/TLS and at rest with AES-256.' },
+                { title: 'Privacy', icon: <Shield />, href: '/legal/privacy-policy', description: 'Read how Signalco handles personal data and your rights under the GDPR.' },
+                { title: 'Data storage', icon: <Cloud />, description: 'Microsoft Azure hosts your data in its West Europe region.' }
+            ]} />
+            <Faq questions={[
+                { id: 'isSignalcoSecure', header: 'How do I report a security issue?', description: 'Send a private report to security@signalco.io.' },
+                { id: 'gdprConpliant', header: 'Is Signalco GDPR compliant?', description: 'Yes. See the privacy policy for details about the information Signalco collects and how to exercise your rights.' },
+                { id: 'dataOwnership', header: 'Who owns my data?', description: 'You own your data and can request deletion at any time.' },
+                { id: 'dataEncryption', header: 'Is my data encrypted?', description: 'Yes, both in transit and at rest.' },
+                { id: 'dataStorage', header: 'Where is my data stored?', description: 'In Microsoft Azure data centers in West Europe.' }
+            ]} />
             <CtaSection />
-        </Stack>
+        </div>
     );
 }

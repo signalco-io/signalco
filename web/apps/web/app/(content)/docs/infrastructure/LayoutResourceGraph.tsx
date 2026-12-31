@@ -1,284 +1,87 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Typography } from '@signalco/ui-primitives/Typography';
-import { Stack } from '@signalco/ui-primitives/Stack';
-import { SelectItems } from '@signalco/ui-primitives/SelectItems';
-import { Row } from '@signalco/ui-primitives/Row';
-import { Card, CardOverflow } from '@signalco/ui-primitives/Card';
-import { Avatar } from '@signalco/ui-primitives/Avatar';
-import { Loadable } from '@signalco/ui/Loadable';
-import '@reactflow/core/dist/base.css';
-import {
-    ReactFlowProvider,
-    useNodesState,
-    useEdgesState,
-    ReactFlow,
-    Edge,
-    Node,
-    NodeProps,
-    Handle,
-    Position,
-    ProOptions
-} from '@reactflow/core';
+import { useState } from 'react';
+import { usePromise } from '@enterwell/react-hooks';
+import { ReactFlow, type Edge, type Node } from '@reactflow/core';
 import { Controls } from '@reactflow/controls';
 import { Background } from '@reactflow/background';
-import { usePromise, useResizeObserver } from '@enterwell/react-hooks';
+import '@reactflow/core/dist/style.css';
+import '@reactflow/controls/dist/style.css';
 
-type InfraResource = {
-    id: string;
-    urn: string;
-    valid: false;
-} | {
-    id: string;
-    urn: string;
-    valid: true;
-    source: string;
-    project: string;
-    stack: string;
-    package: string;
-    resourceType: string;
-    name: string;
-    dependencies?: InfraResource[];
-    dependents?: InfraResource[];
-    depth: number;
-    totalChildren: number;
-};
+async function fetchInfrastructureGraph() {
+    const response = await fetch('/assets/infrastructure/graph-example.gv');
+    if (!response.ok) throw new Error('Unable to load the graph');
+    const graph = await response.text();
+    const resources = new Map<string, { type: string; name: string; dependencies: Set<string> }>();
 
-function ResourceCard({ data: resource }: NodeProps<InfraResource>) {
-    return (
-        <Card>
-            <Handle type="target" position={Position.Left} />
-            {resource.valid ? (
-                <Row spacing={2}>
-                    <Avatar title={resource.package}>{resource.package.substring(0, 2).toUpperCase()}</Avatar>
-                    <Stack>
-                        <Typography>{resource.name}</Typography>
-                        <Typography level="body2">{resource.resourceType}</Typography>
-                    </Stack>
-                </Row>
-            ) : (
-                <div>{resource.urn}</div>
-            )}
-            <Handle type="source" position={Position.Right} />
-        </Card>
-    );
+    // Pulumi DOT labels contain the stack, project, provider, resource type and name.
+    for (const [, id, type, name] of graph.matchAll(/Resource(\d+) \[label="urn:[^"]+?::[^"]+?::[^:"]+:([^"]+?)::([^"]+)"/g)) {
+        if (id && type && name)
+            resources.set(id, { type, name, dependencies: new Set() });
+    }
+    for (const [, from, to] of graph.matchAll(/Resource(\d+) -> Resource(\d+)/g)) {
+        if (from && to && resources.has(to))
+            resources.get(from)?.dependencies.add(to);
+    }
+    return resources;
 }
 
-async function fetchInfrastructureGraph(stack: 'production' | 'next') {
-    return await (await fetch(`/assets/infrastructure/graph-${stack}.gv`)).text();
-}
+type Resources = Awaited<ReturnType<typeof fetchInfrastructureGraph>>;
 
-const flowProOptions: ProOptions = {
-    hideAttribution: true
-};
+function buildDiagram(resources: Resources, selected: string) {
+    const nodes: Node[] = [];
+    const edges: Edge[] = [];
+    const dependencies = new Set<string>();
+    const selectedIds = new Set([...resources].filter(([, r]) => r.type === selected).map(([id]) => id));
 
-function ResourceGraph() {
-    const fetchInfrastructureCallback = useCallback(() => fetchInfrastructureGraph('next'), []);
-    const { item, isLoading, error } = usePromise(fetchInfrastructureCallback);
-
-    const [visibleResourceTypes, setVisibleResourceTypes] = useState<string[] | undefined>(['web:WebApp']);
-
-    const resources: InfraResource[] = useMemo(() => {
-        const resourceItems: InfraResource[] = [];
-        const graphLines = item?.split('\n');
-
-        // Calculate resources
-        graphLines?.forEach((line) => {
-            const matchLabel = line.match(/Resource([0-9]*) \[label="(.*)"\];/);
-            if (matchLabel) {
-                const [, id, urn] = matchLabel;
-                if (!id || !urn) {
-                    console.warn('Invalid resource', line);
-                    return;
-                }
-
-                const urnMatch = urn?.match(/urn:([\w-]*):([\w-]*)::([\w-]*)::([\w-]*):(.*)::([\w-]*)/);
-                if (urnMatch) {
-                    const [, source, stack, project, packageName, resourceType, name] = urnMatch;
-                    if (!source || !stack || !project || !packageName || !resourceType || !name) {
-                        console.warn('Invalid urn', urn);
-                        return;
-                    }
-                    resourceItems.push({
-                        id, urn, valid: true, source, name, stack, project, package: packageName, resourceType,
-                        depth: 0, totalChildren: 0
-                    });
-                } else {
-                    resourceItems.push({ id, urn, valid: false });
-                }
-            }
+    function addNode(id: string, x: number, y: number) {
+        const resource = resources.get(id);
+        if (!resource) return;
+        nodes.push({
+            id, position: { x, y },
+            data: { label: <div className="wrap-anywhere"><strong>{resource.name}</strong><br />{resource.type}</div> },
+            style: { background: 'hsl(var(--card))', color: 'hsl(var(--foreground))', borderColor: 'hsl(var(--border))',
+                width: 215, borderRadius: 12, padding: 14 }
         });
+    }
 
-        // Calculate connections
-        graphLines?.forEach((line) => {
-            const matchEdge = line.match(/Resource([0-9]*) -> Resource([0-9]*)/);
-            if (matchEdge) {
-                const [, fromId, toId] = matchEdge;
-                const fromResource = resourceItems.find((resource) => resource.id === fromId);
-                const toResource = resourceItems.find((resource) => resource.id === toId);
-                if (fromResource?.valid && toResource?.valid) {
-                    fromResource.dependencies = fromResource.dependencies || [];
-                    fromResource.dependencies.push(toResource);
-                    toResource.dependents = toResource.dependents || [];
-                    toResource.dependents.push(fromResource);
-                }
-            }
-        });
-
-        // Calculate depth
-        const rootItems = resourceItems.filter(i => !i.valid || !i.dependencies?.length);
-        rootItems.forEach((resource) => {
-            if (resource.valid) {
-                const increaseDepth = (resource: InfraResource, depth: number) => {
-                    if (resource.valid && resource.depth < depth) {
-                        resource.depth = depth;
-                        resource.dependents?.forEach((dependent) => increaseDepth(dependent, depth + 1));
-                    }
-                };
-                resource.dependents?.forEach((dependent) => increaseDepth(dependent, 1));
-
-                const calculateTotalChildren = (resource: InfraResource) => {
-                    if (!resource.valid) {
-                        return 0;
-                    }
-
-                    resource.totalChildren = resource.dependents?.length || 0;
-                    resource.dependents?.forEach((dependency) => {
-                        resource.totalChildren += calculateTotalChildren(dependency);
-                    });
-                    return resource.totalChildren;
-                }
-                calculateTotalChildren(resource);
-            }
-        });
-
-        console.log('resources', rootItems);
-        return rootItems;
-    }, [item]);
-
-    const expandedResources = useMemo(() => {
-        if (!resources) return undefined;
-        const expandedResources: InfraResource[] = [];
-        const addResource = (resource?: InfraResource) => {
-            if (!resource) return;
-            if (!expandedResources.includes(resource)) {
-                expandedResources.push(resource);
-                if (resource.valid)
-                    resource.dependents?.forEach(addResource);
-            }
-        };
-        resources.forEach(addResource);
-        return expandedResources;
-    }, [resources]);
-
-    const allResourceTypes = useMemo(() => {
-        const resourceTypes: string[] = [];
-        expandedResources?.forEach((resource) => {
-            if (resource.valid && !resourceTypes.includes(resource.resourceType)) {
-                resourceTypes.push(resource.resourceType);
-            }
-        });
-        resourceTypes.sort();
-        return resourceTypes;
-    }, [expandedResources]);
-
-    const initialNodes: Node<InfraResource>[] | undefined = useMemo(() => {
-        const spacingY = 140;
-
-        if (!expandedResources)
-            return undefined;
-
-        let currentY = 0;
-        const nodes: Node<InfraResource>[] = [];
-        for (let i = 0; i < expandedResources.length; i++) {
-            const resource = expandedResources[i];
-            if (!resource?.valid) {
-                continue;
-            }
-
-            if (visibleResourceTypes?.includes(resource.resourceType)) {
-                nodes.push({
-                    id: resource.id,
-                    data: resource,
-                    position: { y: currentY += spacingY, x: 0 },
-                    type: 'resource'
-                });
-            }
+    for (const id of selectedIds) {
+        addNode(id, nodes.length * 250, 230);
+        for (const dependency of resources.get(id)?.dependencies ?? []) {
+            if (!selectedIds.has(dependency)) dependencies.add(dependency);
+            edges.push({ id: `${dependency}-${id}`, source: dependency, target: id });
         }
-
-        return nodes;
-    }, [expandedResources, visibleResourceTypes]);
-
-    const initialEdges: Edge[] | undefined = useMemo(() => expandedResources?.flatMap((resource) => {
-        if (resource.valid) {
-            return resource.dependencies?.map((dependency) => ({
-                id: `${dependency.id}-${resource.id}`,
-                source: dependency.id,
-                target: resource.id,
-                type: 'step'
-            })) || [];
-        } else {
-            return [];
-        }
-    }), [expandedResources]);
-
-    const [nodes, setNodes, onNodesChange] = useNodesState([]);
-    const [edges, setEdges, onEdgesChange] = useEdgesState([]);
-    const [rect, setRect] = useState<DOMRect | undefined>(undefined);
-    const ref = useResizeObserver((_, entry) => {
-        setRect(entry.contentRect);
-    });
-
-    useEffect(() => {
-        if (initialNodes && initialEdges) {
-            setNodes(initialNodes);
-            setEdges(initialEdges);
-            console.log('initialNodes', initialNodes);
-        }
-    }, [initialEdges, initialNodes, setEdges, setNodes]);
-
-    const nodeTypes = useMemo(() => ({
-        resource: ResourceCard,
-    }), []);
-
-    return (
-        <Stack spacing={1}>
-            <Row>
-                <SelectItems
-                    value={visibleResourceTypes?.at(0)}
-                    label="Resource types"
-                    placeholder="Select resource types"
-                    items={allResourceTypes.map(t => ({ value: t }))}
-                    onValueChange={(value) => setVisibleResourceTypes([value])}
-                    className="min-w-[220px]" />
-            </Row>
-            <Card ref={ref} className="w-full">
-                <CardOverflow style={{ width: rect?.width, height: '50vh' }}>
-                    <Loadable isLoading={isLoading} loadingLabel="Loading graph..." error={error} contentVisible>
-                        <ReactFlow
-                            nodes={nodes}
-                            edges={edges}
-                            onNodesChange={onNodesChange}
-                            onEdgesChange={onEdgesChange}
-                            nodeTypes={nodeTypes}
-                            proOptions={flowProOptions}
-                            minZoom={0.1}
-                        >
-                            <Background />
-                            <Controls />
-                        </ReactFlow>
-                    </Loadable>
-                </CardOverflow>
-            </Card>
-        </Stack>
-    );
+    }
+    [...dependencies].forEach((id, i) => addNode(id, i * 250, 0));
+    return { nodes, edges };
 }
 
 export default function LayoutResourceGraph() {
+    const { item: resources, error } = usePromise(fetchInfrastructureGraph);
+    const [selected, setSelected] = useState('web:WebApp');
+    if (error || resources?.size === 0)
+        return <p role="status">The example graph is unavailable.</p>;
+    if (!resources)
+        return <p role="status">Loading graph…</p>;
+
+    const types = [...new Set([...resources.values()].map(r => r.type))].sort();
+    const { nodes, edges } = buildDiagram(resources, selected);
+
     return (
-        <ReactFlowProvider>
-            <ResourceGraph />
-        </ReactFlowProvider>
-    )
+        <section className="space-y-4">
+            <label className="flex flex-wrap items-center gap-3 text-sm font-medium">
+                Resource type
+                <select className="min-w-0 max-w-full rounded-xl border bg-background p-3" value={selected} onChange={e => setSelected(e.target.value)}>
+                    {types.map(type => <option key={type}>{type}</option>)}
+                </select>
+            </label>
+            <div className="site-panel h-[60vh] overflow-hidden">
+                <ReactFlow key={selected} defaultNodes={nodes} defaultEdges={edges}
+                    defaultViewport={{ x: 24, y: 32, zoom: 0.9 }} minZoom={0.05} proOptions={{ hideAttribution: true }}>
+                    <Background />
+                    <Controls className="text-black" />
+                </ReactFlow>
+            </div>
+        </section>
+    );
 }

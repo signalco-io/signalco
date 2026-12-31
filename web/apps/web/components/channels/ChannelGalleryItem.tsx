@@ -1,39 +1,23 @@
-import { Typography } from '@signalco/ui-primitives/Typography';
-import { Stack } from '@signalco/ui-primitives/Stack';
-import { Chip } from '@signalco/ui-primitives/Chip';
-import { Card } from '@signalco/ui-primitives/Card';
-import type { ColorPaletteProp } from '@signalco/ui/theme';
+import Link from 'next/link';
+import { ArrowUpRight } from '@signalco/ui-icons';
+import { channelCategories, type ChannelDataItem } from '@signalco/data/data';
 import ChannelLogo from './ChannelLogo';
 
-type ChannelGalleryItemProps = {
-    id: string;
-    label: string;
-    planned?: boolean;
-    hrefFunc?: (id: string) => string
-}
-
-function ChannelGalleryItemChip(props: { label: string, color: ColorPaletteProp }) {
+export default function ChannelGalleryItem({ channel }: { channel: ChannelDataItem }) {
+    const { channelName, label, categories, planned } = channel;
     return (
-        <div style={{ position: 'absolute', right: 8, top: 8 }}>
-            <Chip size="sm" variant="solid" color={props.color}>{props.label}</Chip>
-        </div>
-    );
-}
-
-export default function ChannelGalleryItem(props: ChannelGalleryItemProps) {
-    const { id, label, planned, hrefFunc } = props;
-
-    return (
-        <Card
-            className="relative aspect-square h-full"
-            href={hrefFunc ? hrefFunc(id) : `/channels/${id}`}
-        >
-            <Stack alignItems="center" justifyContent="center" style={{ height: '100%', width: '100%' }} spacing={2}>
-                <ChannelLogo channelName={id} label={label} />
-                <Typography center>{label}</Typography>
-            </Stack>
-            {/* {!planned && <ChannelGalleryItemChip label="New" color="info" />} */}
-            {planned && <ChannelGalleryItemChip label="Soon" color="neutral" />}
-        </Card>
+        <Link href={`/channels/${channelName}`} className="site-panel group flex flex-col gap-5 p-5 transition-colors hover:border-foreground/40">
+            <div className="flex items-start justify-between gap-2">
+                <ChannelLogo channelName={channelName} />
+                <ArrowUpRight aria-hidden size={18} className="text-muted-foreground transition group-hover:text-primary motion-safe:group-hover:-translate-y-0.5 motion-safe:group-hover:translate-x-0.5" />
+            </div>
+            <div>
+                <h3 className="text-lg font-semibold tracking-tight">{label}</h3>
+                <div className="site-copy mt-1 flex flex-wrap items-center justify-between gap-2 text-sm">
+                    {channelCategories.filter(c => categories.includes(c.id)).map(c => c.label).join(', ')}
+                    {planned && <span className="rounded-md bg-muted px-2 py-1 text-xs">Planned</span>}
+                </div>
+            </div>
+        </Link>
     );
 }

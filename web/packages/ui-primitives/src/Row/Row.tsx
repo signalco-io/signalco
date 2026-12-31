@@ -14,7 +14,7 @@ const Row = forwardRef<HTMLDivElement, RowProps>(({ spacing, alignItems, justify
         <div
             ref={ref}
             className={cx(
-                'flex gap-[--s-gap]',
+                'flex gap-[var(--s-gap)]',
                 justifyContent === 'start' && 'justify-start',
                 justifyContent === 'center' && 'justify-center',
                 justifyContent === 'end' && 'justify-end',

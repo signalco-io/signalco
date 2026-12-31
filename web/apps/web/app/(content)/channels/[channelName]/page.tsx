@@ -1,107 +1,61 @@
 import { notFound } from 'next/navigation';
-import { Typography } from '@signalco/ui-primitives/Typography';
-import { Stack } from '@signalco/ui-primitives/Stack';
-import { Row } from '@signalco/ui-primitives/Row';
-import { Link } from '@signalco/ui-primitives/Link';
-import { Card } from '@signalco/ui-primitives/Card';
-import { Bug, Link as LinkIcon } from '@signalco/ui-icons';
-import { NavigatingButton } from '@signalco/ui/NavigatingButton';
-import { Breadcrumbs } from '@signalco/ui/Breadcrumbs';
-import { channelCategories as channelCategoriesData, channelsData } from '@signalco/data/data';
-import { SectionsView } from '@signalco/cms-core/SectionsView';
+import Link from 'next/link';
+import { ArrowLeft, ArrowUpRight, Bug, Globe } from '@signalco/ui-icons';
+import { channelCategories, channelsData } from '@signalco/data/data';
 import { channelsFaq } from '../data';
-import { sectionsComponentRegistry } from '../../page';
 import { KnownPages } from '../../../../src/knownPages';
 import ShareSocial from '../../../../components/pages/ShareSocial';
+import { Faq } from '../../../../components/pages/Faq';
+import { PageHeader } from '../../../../components/pages/PageHeader';
 import CtaSection from '../../../../components/pages/CtaSection';
 import ChannelLogo from '../../../../components/channels/ChannelLogo';
 
-export async function generateStaticParams() {
-    return channelsData.map((channel) => ({
-        channelName: channel.channelName,
-    }));
+type Props = { params: Promise<{ channelName: string }> };
+
+export function generateStaticParams() {
+    return channelsData.map(({ channelName }) => ({ channelName }));
 }
 
-// TODO: Move to sianglco specific UI library
-function LinkChannelIssues({ channelName }: { channelName: string }) {
-    return (
-        <Link href={`https://github.com/orgs/signalco-io/projects/2/views/1?filterQuery=label%3Achannel%3A${encodeURIComponent(channelName)}`}>
-            <Row spacing={1}>
-                <Bug className="size-5" />
-                <span>Known issues</span>
-            </Row>
-        </Link>
-    )
-}
-
-export default async function ChannelPage({ params }: { params: Promise<{ channelName: string }> }) {
+async function getChannel({ params }: Props) {
     const { channelName } = await params;
+    return channelsData.find(c => c.channelName === channelName) ?? notFound();
+}
 
-    const channel = channelsData.find(c => c.channelName === channelName);
-    if (!channel)
-        return notFound();
+export async function generateMetadata(props: Props) {
+    const { label } = await getChannel(props);
+    return { title: `${label} channel | Signalco` };
+}
 
-    const channelCategories = channel.categories
-        .map(cc => channelCategoriesData.find(category => category.id === cc))
-        .filter(Boolean);
-
-    const breadcrumbs = [
-        { href: '/channels', label: 'Channels' },
-        { label: channel.label }
-    ];
-
+export default async function ChannelPage(props: Props) {
+    const { label, categories, channelName, description, planned, officialUrl } = await getChannel(props);
     return (
-        <Stack spacing={12}>
-            <Stack spacing={8}>
-                <Stack spacing={2}>
-                    <Breadcrumbs items={breadcrumbs} />
-                    <Row spacing={4}>
-                        <ChannelLogo channelName={channelName} label={channel.label} />
-                        <Typography level="h1">{channel.label} channel</Typography>
-                        <ShareSocial />
-                    </Row>
-                </Stack>
-                <Row spacing={2} alignItems="start" justifyContent="space-between">
-                    <Stack spacing={2}>
-                        {channel.description && <Typography>{channel.description}</Typography>}
-                        <Typography>Connect {channel.label} channel with any of your favorite apps and devices in just a few clicks.</Typography>
-                    </Stack>
-                    <Stack spacing={2}>
-                        <Card>
-                            <Stack spacing={2}>
-                                <Typography level="h5">Categories</Typography>
-                                <Stack spacing={1}>
-                                    {channelCategories?.map(category => {
-                                        return (
-                                            <NavigatingButton key={category?.id} href={`/channels?category=${category?.id}`} hideArrow>
-                                                {category?.label}
-                                            </NavigatingButton>
-                                        );
-                                    })}
-                                </Stack>
-                            </Stack>
-                        </Card>
-                        <Link href={channel.officialUrl}>
-                            <Row spacing={1}>
-                                <LinkIcon className="size-5" />
-                                <span>Official website</span>
-                            </Row>
-                        </Link>
-                        <LinkChannelIssues channelName={channelName} />
-                    </Stack>
-                </Row>
-                <Stack alignItems="start">
-                    <NavigatingButton href={`${KnownPages.AppChannels}/${channelName}`} disabled={channel.planned}>
-                        Use this channel
-                    </NavigatingButton>
-                    {channel.planned && <Typography level="body3">Available soon</Typography>}
-                </Stack>
-            </Stack>
-            <SectionsView
-                sectionsData={channelsFaq}
-                componentsRegistry={sectionsComponentRegistry}
-            />
+        <div className="space-y-12">
+            <div>
+                <Link className="mb-6 inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-primary" href="/channels">
+                    <ArrowLeft size={16} /> All channels
+                </Link>
+                <PageHeader title={label} description={description ?? `Use ${label} with your other apps and devices in Signalco.`} />
+            </div>
+            <div className="site-panel flex flex-wrap items-center justify-between gap-6 p-6">
+                <div className="flex flex-wrap items-center gap-4">
+                    <ChannelLogo channelName={channelName} />
+                    {planned ? <span>Planned channel</span> : (
+                        <a className="site-button" href={`${KnownPages.AppChannels}/${channelName}`}>Use this channel <ArrowUpRight size={16} /></a>
+                    )}
+                    <ShareSocial url={`https://www.signalco.io/channels/${channelName}`} />
+                </div>
+                <div className="flex flex-wrap items-center gap-5 text-sm">
+                    {channelCategories.filter(c => categories.includes(c.id)).map(c => (
+                        <Link className="rounded-full bg-muted px-3 py-2" key={c.id} href={`/channels?category=${c.id}`}>{c.label}</Link>
+                    ))}
+                    <a className="flex items-center gap-2 hover:underline" href={officialUrl}><Globe size={16} /> Official website</a>
+                    <a className="flex items-center gap-2 hover:underline" href={`https://github.com/orgs/signalco-io/projects/2/views/1?filterQuery=label%3Achannel%3A${encodeURIComponent(channelName)}`}>
+                        <Bug size={16} /> Known issues
+                    </a>
+                </div>
+            </div>
+            <Faq questions={channelsFaq} />
             <CtaSection />
-        </Stack>
+        </div>
     );
 }

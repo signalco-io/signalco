@@ -6,7 +6,7 @@ import { LayoutGrid, LayoutList } from '@signalco/ui-icons';
 import { IconButton } from '@signalco/ui-primitives/IconButton';
 import { cx } from '@signalco/ui-primitives/cx';
 import { ProductLink, SectionHeading } from './ProductLink';
-import styles from './platforms.module.css';
+import styles from '../../../components/pages/art.module.css';
 
 const platforms = [
     {

@@ -1,39 +1,23 @@
-import { Stack } from '@signalco/ui-primitives/Stack';
-import { SectionsView } from '@signalco/cms-core/SectionsView';
-import { sectionPricing, sectionsComponentRegistry } from '../page';
-import { KnownPages } from '../../../src/knownPages';
-import PageCenterHeader from '../../../components/pages/PageCenterHeader';
-import CtaSection from '../../../components/pages/CtaSection';
+import { PageHeader } from '../../../components/pages/PageHeader';
+import { Faq } from '../../../components/pages/Faq';
+import { Plans } from '../../../components/pages/Plans';
 
-const pricingFaq = [
-    {
-        component: 'Faq1',
-        header: 'FAQ',
-        description: 'Find answers to common questions about signalco pricing.',
-        ctas: [
-            { label: 'Contact', href: KnownPages.Contact },
-        ],
-        features: [
-            { id: 'planForMe', header: 'Which plan is right for me?', description: 'Free plan is perfect for anyone who is looking to start with automation. Basic plan is great when you have many automations and services. Pro plan is next step that allows you to scale automations and need advanced features.' },
-            { id: 'entities', header: 'What are Entities?', description: 'Entity is a thing you want to automate in signalco. This can be is online service connected to signalco, smart device, your custom space, automation process, etc.' },
-            { id: 'executions', header: 'What are Executions?', description: 'Execution is when one of your automation processes executes one action.' },
-            { id: 'noCode', header: 'Is coding required to use signalco?', description: 'No. You can create automation processes with custom triggers, conditions and conducts (actions) without writing a line of code.' },
-            { id: 'executionsLimit', header: 'What happens if I run out of executions?', description: 'Your automation processes will not execute until executions are added again. We add executions to your account every month as per your plan. If you are using Free or Basic plans, it\'s advised to upgrade to Pro plan. In Pro plan you can select how much executions and contacts you need in your billing page.' },
-        ]
-    }
+export const metadata = { title: 'Pricing | Signalco' };
+
+const questions = [
+    { id: 'planForMe', header: 'Which plan is right for me?', description: 'Start with Free for a few devices and simple routines. Choose Plus or Pro as you add more devices, run more actions or need a longer history.' },
+    { id: 'entities', header: 'What counts as an entity?', description: 'Each service, device, space or process that you manage in Signalco counts as an entity.' },
+    { id: 'executions', header: 'What counts as an execution?', description: 'Each action a process runs counts as one execution. A routine that switches on a lamp and raises the blinds uses two executions each time it runs.' },
+    { id: 'noCode', header: 'Do I need to write code?', description: 'No. You can set up triggers, conditions and actions without writing code.' },
+    { id: 'executionsLimit', header: 'What happens if I run out of executions?', description: 'Your processes pause until your monthly allowance renews or you add more executions. On Pro, you can adjust your allowance in billing settings.' }
 ];
 
 export default function PricingPage() {
     return (
-        <Stack spacing={4}>
-            <PageCenterHeader level="h1" subHeader={'Find plat that matches your ambition.'}>
-                Pricing
-            </PageCenterHeader>
-            <SectionsView
-                sectionsData={[...sectionPricing, ...pricingFaq]}
-                componentsRegistry={sectionsComponentRegistry}
-            />
-            <CtaSection />
-        </Stack>
+        <div className="space-y-12">
+            <PageHeader title="Pricing" description="Choose a plan based on how many things you connect and how often your routines run." />
+            <Plans />
+            <Faq questions={questions} />
+        </div>
     );
 }

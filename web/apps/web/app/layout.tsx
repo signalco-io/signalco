@@ -2,22 +2,15 @@ import { ReactNode, Fragment, PropsWithChildren } from 'react';
 import { ThemeProvider } from 'next-themes';
 import { Viewport, type Metadata } from 'next';
 import { Analytics } from '@vercel/analytics/react';
-import { Stack } from '@signalco/ui-primitives/Stack';
-import { cx } from '@signalco/ui-primitives/cx';
 import { Container } from '@signalco/ui-primitives/Container';
 import { CompanyX, CompanyReddit, CompanyGitHub } from '@signalco/ui-icons';
-import { NavigatingButton } from '@signalco/ui/NavigatingButton';
-import { PageNav } from '@signalco/ui/Nav';
-import { SectionData } from '@signalco/cms-core/SectionData';
-import { Footer1 } from '@signalco/cms-components-marketing/Footer';
 import { KnownPages } from '../src/knownPages';
 import { SystemStatusLabel } from '../components/pages/SystemStatusLabel';
 import SignalcoLogotype from '../components/icons/SignalcoLogotype';
+import { SiteNav } from '../components/pages/SiteNav';
 import './global.css';
 
-const footerData: SectionData = {
-    tagline: 'signalco',
-    asset: <SignalcoLogotype width={220} />,
+const footerData = {
     features: [
         {
             header: 'Product',
@@ -33,6 +26,8 @@ const footerData: SectionData = {
         {
             header: 'Community',
             ctas: [
+                { label: 'Contact', href: KnownPages.Contact },
+                { label: 'Open source', href: '/oss' },
                 { label: 'r/signalco', href: 'https://www.reddit.com/r/signalco/' },
                 { label: 'Discussions on GitHub', href: 'https://github.com/signalco-io/signalco/discussions' },
             ]
@@ -40,6 +35,9 @@ const footerData: SectionData = {
         {
             header: 'Resources',
             ctas: [
+                { label: 'Docs', href: '/docs' },
+                { label: 'Learn', href: '/learn' },
+                { label: 'Security', href: '/security' },
                 { label: 'Status', href: KnownPages.Status },
                 { label: 'Design', href: KnownPages.UiDocs },
                 { label: 'API', href: KnownPages.DocsApi }
@@ -54,10 +52,6 @@ const footerData: SectionData = {
                 { label: 'Acceptable Use Policy', href: KnownPages.LegalAcceptableUsePolicy },
                 { label: 'SLA', href: KnownPages.LegalSla },
             ]
-        },
-        {
-            tagline: 'SystemStatus',
-            asset: <SystemStatusLabel />
         }
     ],
     ctas: [
@@ -70,30 +64,49 @@ const footerData: SectionData = {
 export function PageLayout({ children, fullWidth }: PropsWithChildren<{ fullWidth?: boolean }>) {
     const ContentContainer = fullWidth ? Fragment : Container;
     return (
-        <Stack spacing={4}>
-            <PageNav
-                logo={<SignalcoLogotype height={32} />}
-                links={[
-                    { href: KnownPages.Features, text: 'Features' },
-                    { href: KnownPages.Channels, text: 'Channels' },
-                    { href: KnownPages.Pricing, text: 'Pricing' }
-                ]}>
-                <NavigatingButton href={KnownPages.App}>App</NavigatingButton>
-            </PageNav>
-            <main className={cx(fullWidth ? 'pt-8' : 'pt-20')}>
-                <ContentContainer>
-                    {children}
-                </ContentContainer>
+        <>
+            <a className="sr-only focus:not-sr-only" href="#content">Skip to content</a>
+            <SiteNav />
+            <main id="content" className="min-h-[55vh] pt-9 pb-16 md:pt-12 md:pb-24">
+                <ContentContainer>{children}</ContentContainer>
             </main>
-            <Footer1 {...footerData} />
-        </Stack>);
+            <footer className="border-t bg-muted/25 text-sm">
+                <Container className="py-12">
+                    <div className="grid grid-cols-2 gap-8 sm:grid-cols-4 lg:grid-cols-[1.4fr_repeat(4,1fr)]">
+                        <div className="col-span-full space-y-5 lg:col-span-1">
+                            <SignalcoLogotype height={28} />
+                            <SystemStatusLabel />
+                        </div>
+                        {footerData.features.map(({ header, ctas }) => (
+                            <div key={header}>
+                                <h2 className="mb-4 font-semibold">{header}</h2>
+                                <ul className="space-y-3">
+                                    {ctas.map(({ href, label }) => (
+                                        <li key={href}><a className="text-muted-foreground hover:text-primary" href={href}>{label}</a></li>
+                                    ))}
+                                </ul>
+                            </div>
+                        ))}
+                    </div>
+                    <div className="mt-10 flex flex-wrap items-center justify-between gap-5 border-t pt-6 text-muted-foreground">
+                        <p>© {new Date().getFullYear()} Signalco. All rights reserved.</p>
+                        <div className="flex items-center gap-5">
+                            {footerData.ctas.map(({ href, label, icon }) => (
+                                <a key={href} href={href} aria-label={label} className="hover:text-primary [&_svg]:size-5">{icon}</a>
+                            ))}
+                        </div>
+                    </div>
+                </Container>
+            </footer>
+        </>
+    );
 }
 
 export default function RootLayout({ children, }: {
     children: ReactNode;
 }) {
     return (
-        <html lang="en">
+        <html lang="en" suppressHydrationWarning>
             <body className={'font-sans'}>
                 <ThemeProvider attribute="class">
                     {children}
