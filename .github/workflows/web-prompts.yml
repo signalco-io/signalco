@@ -44,5 +44,4 @@ jobs:
       path: "web/apps/prompts"
       vercelProjectId: "prj_BsKhJwRwq3qlLyYGbhPplWMfMcbU"
       preview: false
-      environment: "production"
     secrets: inherit

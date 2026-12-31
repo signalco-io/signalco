@@ -15,7 +15,7 @@ _Note: [uier.io](https://uier.io) (website, review toolbar and infrastructure) m
 ### Changelog and commits
 
 - We are using [Conventional Changelog with Angular conventions](https://github.com/conventional-changelog/conventional-changelog/tree/master/packages/conventional-changelog-angular)
-- Commits from core contributors and forks should be done against `next` branch
+- Target `main` for pull requests. Merges and direct pushes to `main` deploy the affected services to production.
 
 ## GitHub actions
 
@@ -24,7 +24,7 @@ Pull requests are labeled automatically from changed file paths using
 `[Global] SPR` workflow completes for an opened, reopened, updated, or edited PR.
 It matches open PRs by source repository and commit, including PRs from forks.
 It uses the workflow and configuration from the default `main` branch without
-checking out PR code. Changes merged into `next` take effect when released to `main`.
+checking out PR code. Pull requests run checks and temporary previews. Only pushes to `main` publish releases.
 
 When adding an app or package, update the path rules using existing repository
 labels. Configured labels are removed if their paths no longer match; labels

@@ -92,7 +92,7 @@ Apps using Stripe as payment gateway require 3 secrets:
 - Stripe [`Secret key`](https://dashboard.stripe.com/apikeys)
 - Stripe Webhook [`Signing secret`](https://dashboard.stripe.com/webhooks)
 
-We have Stripe account with "Test mode" active. This account is used in development and staging (`next.<APP>`).
+We have Stripe account with "Test mode" active. This account is used in local development and PR previews.
 
 Secrets are managed via Pulumi via Pulumi Secrets (cloud hosted) for deployed stages - see [`infra`](../infra/README.md) for more info.
 
@@ -123,11 +123,8 @@ Check out our [Next.js deployment documentation](https://nextjs.org/docs/deploym
 
 ### Links
 
-Staging (branch `next`):
-
-- [signalco.dev](https://www.signalco.dev)
-- [app.signalco.dev](https://app.signalco.dev)
-- [ui.signalco.dev](https://ui.signalco.dev)
+Pull requests get temporary Vercel previews. Merges and direct pushes to `main`
+deploy production with the production environment and domain aliases.
 
 Production (branch `main`):
 

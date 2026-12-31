@@ -4,7 +4,7 @@ set +x
 set -euo pipefail
 umask 077
 case "$STACK:$GITHUB_REF" in
-    next:refs/heads/next|production:refs/heads/main) ;;
+    production:refs/heads/main) ;;
     *) echo "Unexpected Signalco release target" >&2; exit 1 ;;
 esac
 [[ "$GITHUB_EVENT_NAME" == push ]]

@@ -27,8 +27,8 @@ pnpm i
 The remote browser runs on Azure Container Apps. Only the image publishing job on
 a trusted push has package write permission. It tags the Linux AMD64 build in
 `ghcr.io/signalco-io/signalco-remote-browser` with the Git tree ID of the browser
-project. The `next` branch publishes missing builds. Promote the same project
-tree to `main` to reuse the tested build. An infrastructure-only release reuses
+project. A push to `main` publishes missing builds and verifies the digest before
+updating production. An infrastructure-only release reuses
 the existing image.
 
 The job signs out of GHCR and checks anonymous access, then runs the screenshot
@@ -46,24 +46,23 @@ and exercises the deployed screenshot endpoint.
 ### Retiring the previous registry
 
 The `cloud-primary-shared` stack is deployed separately. The existing registry
-is protected in Pulumi state. Keep it available while switching `next` and
-production. Before retiring it, preserve the current and rollback images by
+is protected in Pulumi state. Keep it available until all consumers have switched. Before retiring it, preserve the current and rollback images by
 digest and verify they can be restored. Check that no active revision, other
 consumer or deployment still pulls from `signalco.azurecr.io`.
 
-After both environments pass, review the shared stack and unprotect only the
+After production passes, review the shared stack and unprotect only the
 `acr-signalco` resource in that stack. Preview the update and proceed only if
 the registry is the sole resource scheduled for deletion. Retain the shared
-resource group. Verify the registry is gone and retest both environments.
+resource group. Verify the registry is gone and retest production.
 To roll back an app after retirement, redeploy its previous verified GHCR digest.
 
 ## Azure Functions package retention
 
-Keep the repository variable `SIGNALCO_ARCHIVE_PRUNING` unset until both
-environments pass the GHCR rollout checks. After it is set to `enabled`,
+Keep the repository variable `SIGNALCO_ARCHIVE_PRUNING` unset until production
+passes the GHCR rollout checks. After it is set to `enabled`,
 each successful cloud-primary push checks the target environment's Functions
 packages inside the existing deployment lock. The cleanup only touches the
-`zips` container in the two allowlisted Functions storage accounts. An unexpected
+`zips` container in the production Functions storage account. An unexpected
 subscription, app inventory, package URL or missing live ZIP stops cleanup.
 The script preserves every app and slot reference, the three newest additional
 packages per function, all uploads from the last 30 days, and blobs with
@@ -76,21 +75,17 @@ the Azure CLI. The script uses the current identity and falls back to the
 target storage account's key if the identity lacks Blob data access.
 
 ```sh
-python3 -B apps/cloud-primary/scripts/cleanup_archives.py next
 python3 -B apps/cloud-primary/scripts/cleanup_archives.py production
 ```
 
 Only the deployment workflow supplies `--apply` while holding the lock.
 The JSON summary reports byte counts for live blobs, excluding retained versions.
 
-## Staging timers
+## Deployment targets
 
-The two public APIs and seven channel apps in `next` set
-`AzureWebJobs.KeepWarm.Disabled=true`. These apps may have slower first requests
-after idle periods. Internal timers, queue triggers, health checks and production
-settings are unchanged. Compare the next Functions account's blob transactions
-and request latency over equivalent weeks. Remove the setting in Pulumi to
-restore warmups.
+Pull requests run a Pulumi preview against the production stack. Only pushes to
+`main` apply updates. The retired staging stacks and their configuration are
+retained for recovery. The deployment workflow never selects them.
 
 ## Cloudflare Email Routing
 
@@ -136,8 +131,7 @@ Before applying the initial adoption, run a production preview and confirm that
 it imports the twelve existing resources without updating, replacing or deleting
 mail resources. A preview does not import resources into state or verify email
 delivery. Production adoption occurs when the change is released to `main` and
-the production deployment succeeds; merging into `next` alone does not perform
-that adoption.
+the production deployment succeeds.
 
 Run the routing adoption tests with:
 
