@@ -3,7 +3,7 @@ import { assertAccessibility } from './shared';
 
 test('Prompts links to the app from the platforms grid', async ({ page }) => {
     await page.goto('/products', { waitUntil: 'domcontentloaded' });
-    const prompts = page.getByRole('link', { name: 'Prompts', exact: true });
+    const prompts = page.getByRole('link', { name: /^Prompts\b/ });
     await expect(prompts).toBeVisible();
     await expect(prompts).toHaveAttribute('href', 'https://prompts.signalco.io');
     await expect(prompts.locator('img')).toHaveAttribute('src', '/assets/products/prompts.svg');

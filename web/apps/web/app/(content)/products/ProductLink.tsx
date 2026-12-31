@@ -1,4 +1,4 @@
-import { type ReactNode, useId } from 'react';
+import type { ReactNode } from 'react';
 import { ArrowUpRight } from '@signalco/ui-icons';
 import { cx } from '@signalco/ui-primitives/cx';
 import { Link } from '@signalco/ui-primitives/Link';
@@ -29,10 +29,9 @@ export function ProductLink({ name, href, description, cover, children }: {
     cover?: boolean;
     children: ReactNode;
 }) {
-    const descriptionId = useId();
     return (
-        <Link href={href} rel="noopener noreferrer" aria-label={name} aria-describedby={description ? descriptionId : undefined} className={cx(
-            'group flex overflow-hidden rounded-2xl border bg-card transition-colors hover:border-foreground/30 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 dark:bg-neutral-950',
+        <Link href={href} rel="noopener noreferrer" className={cx(
+            'group flex scroll-mb-4 scroll-mt-20 overflow-hidden rounded-2xl border bg-card transition-colors hover:border-foreground/30 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 dark:bg-neutral-950',
             cover ? 'flex-col' : 'items-center gap-4 p-4'
         )}>
             {children}
@@ -44,7 +43,7 @@ export function ProductLink({ name, href, description, cover, children }: {
                     </h3>
                     <ArrowUpRight aria-hidden="true" className="size-[18px] shrink-0 text-muted-foreground transition group-hover:text-primary motion-safe:group-hover:-translate-y-0.5 motion-safe:group-hover:translate-x-0.5" />
                 </div>
-                {description && <p id={descriptionId} className="mt-1.5 text-pretty text-sm leading-relaxed text-slate-600 dark:text-neutral-400">{description}</p>}
+                {description && <p className="mt-1.5 text-pretty text-sm leading-relaxed text-slate-600 dark:text-neutral-400">{description}</p>}
             </div>
         </Link>
     );
