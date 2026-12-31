@@ -1189,7 +1189,7 @@ namespace Signal.Beacon.Application.Network.mDNS
 
             foreach (var address in addresses ?? MulticastService.GetLinkLocalAddresses())
             {
-                this.Resources.Add(AddressRecord.Create(this.HostName, address));
+                this.Resources.Add(Makaretu.Dns.AddressRecord.Create(this.HostName, address));
             }
         }
 
@@ -1263,7 +1263,7 @@ namespace Signal.Beacon.Application.Network.mDNS
         ///   <para>
         ///   At a minimum the <see cref="SRVRecord"/> and <see cref="TXTRecord"/>
         ///   records must be present.
-        ///   Typically <see cref="AddressRecord">address records</see>
+        ///   Typically <see cref="Makaretu.Dns.AddressRecord">address records</see>
         ///   are also present and are associated with <see cref="HostName"/>.
         ///   </para>
         /// </remarks>
