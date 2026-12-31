@@ -17,14 +17,10 @@ on:
         required: true
         type: string
         description: "The package name to deploy"
-      baseRef:
-        required: true
-        type: string
-        description: "The base branch to deploy to"
       command:
         required: true
         type: string
-        description: "The Pulumi command to run - preview, up, destroy, etc."
+        description: "Preview production on a pull request or update it on a push to main"
 
 defaults:
   run:
@@ -37,6 +33,12 @@ jobs:
       id-token: write
       contents: read
     steps:
+      - name: Validate infrastructure operation
+        if: >-
+          !(inputs.command == 'preview' && github.event_name == 'pull_request') &&
+          !(inputs.command == 'up' && github.event_name == 'push' && github.ref == 'refs/heads/main')
+        run: exit 1
+
       - name: "Checkout GitHub Action"
         uses: actions/checkout@v7
 
@@ -78,19 +80,6 @@ jobs:
       - name: 📦️ Installing dependencies
         run: pnpm i --frozen-lockfile
 
-      - name: 🔎 Determine stack
-        shell: bash
-        run: |
-          if [[ "${BASE_BRANCH#refs/heads/}" = "main" ]]
-          then 
-            echo "stack=production" >> "$GITHUB_OUTPUT"
-          else
-            echo "stack=${BASE_BRANCH#refs/heads/}" >> "$GITHUB_OUTPUT"
-          fi
-        id: extract_branch
-        env:
-          BASE_BRANCH: ${{ inputs.baseRef }}
-
       - name: ⚒️ Build Infrastructure
         run: pnpm build --filter=${{ inputs.packageName }}
 
@@ -124,7 +113,7 @@ jobs:
           command: ${{ inputs.command }}
           # App Service hostname bindings and app settings can conflict when updated concurrently.
           parallel: ${{ inputs.project == 'cloud-primary' && inputs.command == 'up' && '1' || '' }}
-          stack-name: organization/${{ inputs.project }}/${{ inputs.project }}-${{ steps.extract_branch.outputs.stack }}
+          stack-name: organization/${{ inputs.project }}/${{ inputs.project }}-production
           work-dir: ./infra/apps/${{ inputs.project }}
           comment-on-pr: false
         env:
@@ -147,7 +136,7 @@ jobs:
           AZURE_STORAGE_ACCOUNT: ${{ secrets.AZURE_STORAGE_ACCOUNT }}
           AZURE_STORAGE_KEY: ${{ secrets.AZURE_STORAGE_KEY }}
           AZURE_TOKEN_CREDENTIALS: AzureCLICredential
-          STACK: ${{ steps.extract_branch.outputs.stack }}
+          STACK: production
           REMOTE_BROWSER_IMAGE: ${{ inputs.remoteBrowserImage }}
           ARCHIVE_PRUNING: ${{ vars.SIGNALCO_ARCHIVE_PRUNING }}
           ACQUIRED: ${{ steps.mutex-setup.outputs.acquired }}

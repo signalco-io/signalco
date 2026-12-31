@@ -19,9 +19,7 @@ Visit <a aria-label="Signalco learn" href="https://www.signalco.io/learn">https:
 
 ### Status
 
-| Production | Next |
-|------------|------|
-| [![Deploy Production](https://github.com/signalco-io/signalco/actions/workflows/infra-deploy.yml/badge.svg?branch=main)](https://github.com/signalco-io/signalco/actions/workflows/infra-deploy.yml) | [![Deploy Development](https://github.com/signalco-io/signalco/actions/workflows/infra-deploy.yml/badge.svg?branch=next)](https://github.com/signalco-io/signalco/actions/workflows/infra-deploy.yml) |
+[![Deploy Production](https://github.com/signalco-io/signalco/actions/workflows/infra-deploy.yml/badge.svg?branch=main)](https://github.com/signalco-io/signalco/actions/workflows/infra-deploy.yml)
 
 ## Development for Cloud
 
@@ -62,25 +60,24 @@ Production API
       - `pulumi config set azure-native:clientSecret <clientSecret> --secret`
       - `pulumi config set azure-native:tenantId <tenantID>`
       - `pulumi config set azure-native:subscriptionId <subscriptionId>`
-  - stacks `next` and `production` already configured
+  - the `production` stack is already configured
 
 ##### **CloudFlare (required for Deploy step)**
 
 - on new stack
   - `pulumi config set --secret cloudflare:apiToken TOKEN`
-- stacks `next` and `production` already configured
+- the `production` stack is already configured
 
 Checkly (prereqesite for Pulumi)
 
 - on new stack
   - `pulumi config set checkly:apiKey cu_xxx --secret`
   - `pulumi config set checkly:accountId xxx`
-- stacks `next` and `production` already configured
+- the `production` stack is already configured
 
 ##### **Deploy**
 
-- `pulumi up --stack <STACK>`
-- `pulumi destroy` when done testing
+Pull requests preview production changes. Pushes to `main` apply the update.
 
 #### Via GitHub Actions
 

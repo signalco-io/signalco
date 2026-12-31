@@ -1,0 +1,47 @@
+name: "[Web] Prompts"
+
+on:
+  pull_request:
+    paths:
+      - "web/apps/prompts/**"
+      - ".github/workflows/web-prompts.yml"
+  push:
+    branches: [main]
+    paths:
+      - "web/apps/prompts/**"
+      - ".github/workflows/web-prompts.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v6
+        with:
+          node-version: "^26.15.1"
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10.34.10
+      - run: pnpm install --filter prompts... --frozen-lockfile
+      - run: pnpm --filter prompts lint
+      - run: pnpm --filter prompts build
+      - run: pnpm --filter prompts exec playwright install --with-deps chromium
+      - run: pnpm --filter prompts test
+
+  production:
+    needs: verify
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    uses: ./.github/workflows/web-vercel-deploy_reusable.yml
+    with:
+      name: "prompts"
+      path: "web/apps/prompts"
+      vercelProjectId: "prj_BsKhJwRwq3qlLyYGbhPplWMfMcbU"
+      preview: false
+    secrets: inherit

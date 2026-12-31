@@ -59,7 +59,7 @@
     "assigneesFromCodeOwners": true,
     "reviewersFromCodeOwners": true,
     "baseBranchPatterns": [
-        "next"
+        "main"
     ],
     "prHourlyLimit": 6,
     "platformAutomerge": true,

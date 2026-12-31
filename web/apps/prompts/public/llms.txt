@@ -1,0 +1,13 @@
+# Prompts by Signalco
+
+> A public library of short, composable prompts for software and design work.
+
+- [Prompt catalog](https://prompts.signalco.io/prompts.json) contains every prompt, tag, role and relationship.
+- [Builder](https://prompts.signalco.io/) lets you preview, customize and copy a request.
+- [Markdown editor](https://prompts.signalco.io/#live-markdown-editor) is an example of a base that can include uploads.
+
+## How to compose
+
+Start with a record of kind base. For add-on and constraint records, match the base ID against parentIds. A base can include other bases. suggestedBaseIds are optional pairings. When nesting, use promptByParent[parentId] if present, otherwise prompt. Use each ID once, respect conflicts, and fill bracketed placeholders with the user's values. Keep unresolved placeholders intact.
+
+The first tag is the primary role. Search can combine words with exact tags such as #diagnostic #mcp.

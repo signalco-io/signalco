@@ -4,7 +4,7 @@ name: "[Infra] Deploy"
 
 on:
   push:
-    branches: [main, next]
+    branches: [main]
     paths:
       - "cloud/**"
       - "infra/**"
@@ -72,7 +72,6 @@ jobs:
       project: "cloud-primary"
       packageName: "@infra/cloud-primary"
       remoteBrowserImage: ${{ needs.remote_browser_image.outputs.image }}
-      baseRef: ${{ github.ref }}
       command: "up"
     secrets: inherit
 
@@ -84,7 +83,6 @@ jobs:
     with:
       project: "workingparty"
       packageName: "@infra/workingparty"
-      baseRef: ${{ github.ref }}
       command: "up"
     secrets: inherit
 
@@ -96,7 +94,6 @@ jobs:
     with:
       project: "doprocess"
       packageName: "@infra/doprocess"
-      baseRef: ${{ github.ref }}
       command: "up"
     secrets: inherit
 
@@ -110,7 +107,6 @@ jobs:
       path: "web/apps/blog"
       vercelProjectId: "prj_VT7qOjkcEvkAsZH7MtSxWcVDWVpr"
       preview: false
-      environment: ${{ github.ref == 'refs/heads/main' && 'production' || 'development' }}
     secrets: inherit
 
   vercel_brandgrab_deploy:
@@ -123,7 +119,6 @@ jobs:
       path: "web/apps/brandgrab"
       vercelProjectId: "prj_QHQO9V4WwYqlcpXNufZ4SU3Ryftx"
       preview: false
-      environment: ${{ github.ref == 'refs/heads/main' && 'production' || 'development' }}
     secrets: inherit
 
   vercel_slco_deploy:
@@ -136,14 +131,10 @@ jobs:
       path: "web/apps/slco"
       vercelProjectId: "prj_GNETZANB7evyT5coH7gptur1G1sN"
       preview: false
-      environment: ${{ github.ref == 'refs/heads/main' && 'production' || 'development' }}
     secrets: inherit
 
   vercel_app_deploy:
     name: "Vercel app (deploy)"
-    permissions:
-      id-token: write
-      contents: read
     needs: [changes, infra_cloud-primary_up]
     if: >-
       !cancelled() && needs.changes.result == 'success' &&
@@ -154,8 +145,7 @@ jobs:
       name: "app"
       path: "web/apps/app"
       vercelProjectId: "prj_q8N5ElZfzvq4BjEMBIsyEfqe4jsI"
-      preview: ${{ github.ref == 'refs/heads/next' }}
-      environment: ${{ github.ref == 'refs/heads/main' && 'production' || 'preview' }}
+      preview: false
     secrets: inherit
 
   vercel_web_deploy:
@@ -168,7 +158,6 @@ jobs:
       path: "web/apps/web"
       vercelProjectId: "prj_PYE8WwpynTfjD6rVMiCp7sZoCPYw"
       preview: false
-      environment: ${{ github.ref == 'refs/heads/main' && 'production' || 'development' }}
     secrets: inherit
 
   vercel_doprocess_deploy:
@@ -181,7 +170,6 @@ jobs:
       path: "web/apps/doprocess"
       vercelProjectId: "prj_UoJ8CHr3RAlOya6A9fpJ4oKzQhCJ"
       preview: false
-      environment: ${{ github.ref == 'refs/heads/main' && 'production' || 'development' }}
     secrets: inherit
 
   vercel_workingparty_deploy:
@@ -194,7 +182,6 @@ jobs:
       path: "web/apps/workingparty"
       vercelProjectId: "prj_iAsm04GKwdR1z95x9ZEnCzeqwlro"
       preview: false
-      environment: ${{ github.ref == 'refs/heads/main' && 'production' || 'development' }}
     secrets: inherit
 
   vercel_uidocs_deploy:
@@ -207,7 +194,6 @@ jobs:
       path: "web/apps/ui-docs"
       vercelProjectId: "prj_JTG4EUX7sXFIbDmgRxaNarffnq9E"
       preview: false
-      environment: ${{ github.ref == 'refs/heads/main' && 'production' || 'development' }}
     secrets: inherit
 
   deploy_ok:

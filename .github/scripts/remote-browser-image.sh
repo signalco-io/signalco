@@ -1,14 +1,14 @@
 #!/usr/bin/env bash
-# Publish only from next. Production must fetch the exact build tested on next.
+# Only trusted main pushes can publish new source tags. Verify the pinned image before deploying.
 set -euo pipefail
 
 context=cloud/src/Signalco.Api.RemoteBrowser
 repo=ghcr.io/signalco-io/signalco-remote-browser
 tag="$repo:src-$(git rev-parse "HEAD:$context")"
-case "$GITHUB_REF" in
-    refs/heads/next|refs/heads/main) ;;
-    *) echo "Unexpected deployment branch" >&2; exit 1 ;;
-esac
+[[ "$GITHUB_EVENT_NAME" == push && "$GITHUB_REF" == refs/heads/main ]] || {
+    echo "Unexpected deployment target" >&2
+    exit 1
+}
 
 export DOCKER_CONFIG
 DOCKER_CONFIG=$(mktemp -d)
@@ -17,10 +17,6 @@ printf '%s' "$GH_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-std
 unset GH_TOKEN
 if ! docker pull --platform linux/amd64 "$tag"; then
     # Never overwrite a release tag on network, rate limit or permission errors.
-    if [[ "$GITHUB_REF" != refs/heads/next ]]; then
-        echo "Promote the remote browser through next first." >&2
-        exit 1
-    fi
     if ! result=$(docker manifest inspect "$tag" 2>&1); then
         if ! grep -Eqi 'manifest unknown|no such manifest|manifest_unknown|name unknown|name_unknown' <<<"$result"; then
             echo "Could not confirm the remote browser tag is absent." >&2

@@ -20,7 +20,6 @@ on:
   push:
     branches:
       - main
-      - next
     paths:
       - "web/**"
       - "cloud/**"
@@ -252,7 +251,6 @@ jobs:
     with:
       project: "cloud-primary"
       packageName: "@infra/cloud-primary"
-      baseRef: ${{ github.base_ref }}
       command: "preview"
     secrets: inherit
 
@@ -264,7 +262,6 @@ jobs:
     with:
       project: "workingparty"
       packageName: "@infra/workingparty"
-      baseRef: ${{ github.base_ref }}
       command: "preview"
     secrets: inherit
 
@@ -276,7 +273,6 @@ jobs:
     with:
       project: "doprocess"
       packageName: "@infra/doprocess"
-      baseRef: ${{ github.base_ref }}
       command: "preview"
     secrets: inherit
 
@@ -295,7 +291,7 @@ jobs:
   deploy_blog:
     name: "Blog (preview)"
     needs: analyze_blog
-    if: ${{ success() }}
+    if: success() && github.event_name == 'pull_request'
     uses: ./.github/workflows/web-vercel-deploy_reusable.yml
     with:
       name: "blog"
@@ -319,7 +315,7 @@ jobs:
     name: "App (preview)"
     needs: analyze_app
     # Branch releases wait for the authentication infrastructure in infra-deploy.
-    if: success() && github.event_name == 'pull_request' && github.head_ref != 'next'
+    if: success() && github.event_name == 'pull_request'
     uses: ./.github/workflows/web-vercel-deploy_reusable.yml
     with:
       name: "app"
@@ -342,7 +338,7 @@ jobs:
   deploy_brandgrab:
     name: "BrandGrab (preview)"
     needs: analyze_brandgrab
-    if: ${{ success() }}
+    if: success() && github.event_name == 'pull_request'
     uses: ./.github/workflows/web-vercel-deploy_reusable.yml
     with:
       name: "brandgrab"
@@ -365,7 +361,7 @@ jobs:
   deploy_web:
     name: "Web (preview)"
     needs: analyze_web
-    if: ${{ success() }}
+    if: success() && github.event_name == 'pull_request'
     uses: ./.github/workflows/web-vercel-deploy_reusable.yml
     with:
       name: "web"
@@ -388,7 +384,7 @@ jobs:
   deploy_slco:
     name: "slco (preview)"
     needs: analyze_slco
-    if: ${{ success() }}
+    if: success() && github.event_name == 'pull_request'
     uses: ./.github/workflows/web-vercel-deploy_reusable.yml
     with:
       name: "slco"
@@ -411,7 +407,7 @@ jobs:
   deploy_doprocess:
     name: "doprocess (preview)"
     needs: analyze_doprocess
-    if: ${{ success() }}
+    if: success() && github.event_name == 'pull_request'
     uses: ./.github/workflows/web-vercel-deploy_reusable.yml
     with:
       name: "doprocess"
@@ -422,7 +418,7 @@ jobs:
   deploy_uidocs:
     name: "ui-docs (preview)"
     needs: changes
-    if: success() && needs.changes.outputs.web == 'true' && needs.changes.outputs.app_ui_docs == 'true'
+    if: success() && github.event_name == 'pull_request' && needs.changes.outputs.web == 'true' && needs.changes.outputs.app_ui_docs == 'true'
     uses: ./.github/workflows/web-vercel-deploy_reusable.yml
     with:
       name: "ui-docs"
@@ -445,7 +441,7 @@ jobs:
   deploy_workingparty:
     name: "WorkingParty (preview)"
     needs: analyze_workingparty
-    if: ${{ success() }}
+    if: success() && github.event_name == 'pull_request'
     uses: ./.github/workflows/web-vercel-deploy_reusable.yml
     with:
       name: "workingparty"

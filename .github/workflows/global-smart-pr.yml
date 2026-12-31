@@ -22,17 +22,3 @@ jobs:
           gh pr comment ${{ github.event.pull_request.number }} --body "🪄 Auto-merge enabled for known user."
         env:
           GITHUB_TOKEN: ${{ secrets.AT_GH_CD_REPO_PAT }}
-  # Retarget feature PRs targeting main, including after their base branch changes
-  retarget-feature-prs:
-    if: github.event_name == 'pull_request' && github.base_ref == 'main' && github.head_ref != 'next'
-    permissions:
-      contents: read
-      pull-requests: write
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout 🛎
-        uses: actions/checkout@v7
-      - name: Change PR target
-        run: gh pr edit ${{ github.event.number }} --base next
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

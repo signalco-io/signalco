@@ -2,7 +2,6 @@
 set -euo pipefail
 
 case "$1" in
-    next) group=signalco-cloud-next51fc75f9 ;;
     production) group=signalco-cloud-production8ae11734 ;;
     *) exit 1 ;;
 esac
