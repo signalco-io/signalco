@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64" fill="none">
+  <title>Prompts</title>
+  <rect x="1" y="1" width="62" height="62" rx="15" fill="#101010"/>
+  <path d="M13 18a6 6 0 0 1 6-6h26a6 6 0 0 1 6 6v20a6 6 0 0 1-6 6H29L17 54V43.65A6 6 0 0 1 13 38Z" fill="#fff"/>
+  <path d="m22 21 7 7-7 7m11 0h9" stroke="#101010" stroke-width="4" stroke-linecap="square" stroke-linejoin="miter"/>
+</svg>

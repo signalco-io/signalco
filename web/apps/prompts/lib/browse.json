@@ -1,0 +1,149 @@
+{
+  "featured": [
+    "upload-drop-zone",
+    "uploads-in-text-inputs",
+    "live-markdown-editor",
+    "passkey-sign-in",
+    "shared-rate-limits",
+    "mcp-server",
+    "ai-client-plugin",
+    "find-the-biggest-seo-wins",
+    "audit-ai-discoverability",
+    "generate-an-illustration",
+    "animation-opportunities",
+    "compare-designs",
+    "extract-a-skill",
+    "review-a-feature",
+    "cold-page-load",
+    "compare-alternatives"
+  ],
+  "combinations": {
+    "Passkeys on a second device": [
+      "passkey-sign-in",
+      "link-a-new-device",
+      "remove-a-passkey"
+    ],
+    "A compact Markdown editor": [
+      "live-markdown-editor",
+      "editor-toolbar",
+      "compact-writing-area",
+      "focus-the-whole-editor"
+    ],
+    "Multi-file uploads": [
+      "upload-drop-zone",
+      "multiple-files",
+      "preview-thumbnails",
+      "upload-progress",
+      "retry-failed-uploads"
+    ],
+    "Rate limits under load": [
+      "shared-rate-limits",
+      "concurrent-requests",
+      "retry-guidance"
+    ],
+    "Connect an AI client": [
+      "mcp-server",
+      "mcp-sign-in",
+      "connection-smoke-test"
+    ],
+    "A plugin others can install": [
+      "ai-client-plugin",
+      "bundled-workflows",
+      "plugin-quick-start",
+      "fresh-install-check"
+    ],
+    "Search visibility": [
+      "find-the-biggest-seo-wins",
+      "content-action-plan"
+    ],
+    "Can AI explain the price?": [
+      "audit-ai-discoverability",
+      "test-a-pricing-question",
+      "stop-at-the-report"
+    ],
+    "Artwork in context": [
+      "generate-an-illustration",
+      "explore-visual-directions",
+      "match-existing-artwork"
+    ],
+    "Motion review": [
+      "animation-opportunities",
+      "motion-details",
+      "rank-the-work",
+      "motion-review-only"
+    ],
+    "Verify account deletion": [
+      "realistic-deletion-test",
+      "downstream-erasure"
+    ],
+    "Reuse a good workflow": [
+      "extract-a-skill",
+      "follow-up-corrections",
+      "fresh-chat-test"
+    ],
+    "A change users can see": [
+      "draft-a-changelog",
+      "edit-release-notes",
+      "illustrated-release-cover"
+    ],
+    "Stop a recurring bug": [
+      "reproduce-first",
+      "find-related-failures",
+      "regression-test"
+    ],
+    "Test a migration idea": [
+      "pilot-one-change",
+      "estimate-the-full-migration"
+    ],
+    "Chat attachments": [
+      "uploads-in-text-inputs",
+      "paste-from-clipboard",
+      "preview-thumbnails",
+      "remove-before-sending",
+      "file-size-limit",
+      "allowed-file-types"
+    ],
+    "Single-file drop zone": [
+      "upload-drop-zone",
+      "one-file-per-drop",
+      "single-attachment",
+      "file-size-limit",
+      "allowed-file-types"
+    ]
+  },
+  "aliases": {
+    "Authentication": "auth account login register registration signin sign in passwordless webauthn",
+    "Rate limiting": "throttle throttling rate limit quota 429",
+    "Sessions": "auth session login tabs",
+    "Editors": "editing text rich text wysiwyg markdown",
+    "Uploads": "upload zone dropzone drop zone files attachments drag drop",
+    "Search": "search filter sort query",
+    "Live sessions": "multiplayer multi device realtime",
+    "Usage credits": "billing payments",
+    "Localization": "i18n translation languages internationalization",
+    "Accessibility": "a11y wcag accessible",
+    "Mobile": "responsive phone touch",
+    "AI plugins": "ai client plugin extension add on",
+    "MCP": "model context protocol server tools",
+    "APIs": "api rest endpoints",
+    "GEO": "generative engine optimization optimise optimize llm ai search answer engines aeo discovery",
+    "SEO": "search engine optimization optimise optimize indexing crawlers organic ranking",
+    "Brand": "branding logos icons identity",
+    "Visuals": "generate visuals visual generation design images illustrations graphics assets",
+    "Motion": "animation animations transitions animate",
+    "3D": "model game graphics scene rendering",
+    "Caching": "cache speed optimization",
+    "Queues": "background jobs tasks queue workers",
+    "Performance": "optimization speed web vitals latency",
+    "Reliability": "resilience outages recovery",
+    "Observability": "monitoring logging traces metrics",
+    "Data": "storage import migration database",
+    "Testing": "qa acceptance test verification verify",
+    "Delivery": "release pr pull request mr merge ci deployment",
+    "Add-ons": "extras modifiers follow ups"
+  },
+  "renamed": {
+    "multi-file-upload-zone": "upload-drop-zone",
+    "paste-or-drop-attachments": "uploads-in-text-inputs"
+  }
+}
